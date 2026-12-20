@@ -37,6 +37,7 @@ const Account = lazy(() => import("./pages/Account"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Collection = lazy(() => import("./pages/Collection"));
 const BrainGuide = lazy(() => import("./pages/BrainGuide"));
+const MindGuide = lazy(() => import("./pages/MindGuide"));
 const Bedtime = lazy(() => import("./pages/Bedtime"));
 const SleepGuide = lazy(() => import("./pages/SleepGuide"));
 const SafetyGuide = lazy(() => import("./pages/SafetyGuide"));
@@ -189,6 +190,7 @@ export default function App() {
             <Route path="/learn/safety" element={<RequireProfile><SafetyGuide /></RequireProfile>} />
             <Route path="/learn/sleep" element={<RequireProfile><SleepGuide /></RequireProfile>} />
             <Route path="/bedtime" element={<RequireProfile><Bedtime /></RequireProfile>} />
+            <Route path="/learn/mind" element={<RequireProfile><MindGuide /></RequireProfile>} />
             <Route path="/learn/brain" element={<RequireProfile><BrainGuide /></RequireProfile>} />
             <Route path="/learn/:slug" element={<RequireProfile><Article /></RequireProfile>} />
             <Route path="/my-stuff" element={<RequireProfile><MyStuff /></RequireProfile>} />
