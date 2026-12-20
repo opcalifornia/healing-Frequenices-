@@ -51,6 +51,18 @@ export default function Learn() {
         <BrainLateral highlight={["occipital", "parietal"]} color="#19e3c4" pulse={2.4} label="Alpha · 8–13 Hz" title="Brain diagram with the alpha band highlighted at the back of the head" />
       </Link>
 
+      <Link to="/learn/mind" className="guide-card">
+        <div className="guide-card__text">
+          <span className="hero__eyebrow">New · Guide and tool · 7 lessons</span>
+          <h2>Your Mind: Reward, Trauma and Self-Talk</h2>
+          <p>
+            How dopamine teaches your brain what to want, how it learns danger after trauma, why context changes the
+            response, and how the way you talk to yourself can change it. With a five-step reframe tool.
+          </p>
+          <span className="btn btn--primary btn--small">Open the guide</span>
+        </div>
+      </Link>
+
       <Link to="/learn/sleep" className="guide-card learn-sleep-card">
         <div className="guide-card__text">
           <span className="hero__eyebrow">New · Guide · 8 chapters</span>

@@ -65,7 +65,7 @@ function Reader({ lesson, all, experts, onOpen, onTry }: { lesson: Lesson; all: 
 }
 
 /** The big Learn area: lessons, the people who study breathing, myths and a glossary. */
-export function LearnHub({ data, onTry }: { data: LearnData; onTry(l: Lesson): void }) {
+export function LearnHub({ data, onTry, blurb = "Lungs, brain, heart and how they work together." }: { data: LearnData; onTry(l: Lesson): void; blurb?: string }) {
   const [view, setView] = useState<View>("lessons");
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("All");
   const [q, setQ] = useState("");
@@ -84,11 +84,11 @@ export function LearnHub({ data, onTry }: { data: LearnData; onTry(l: Lesson): v
     <div className="bl">
       <div className="bl-top">
         <div className="bl-prog"><b>{read.filter((id) => data.lessons.some((l) => l.id === id)).length}</b> of {total} lessons read <i style={{ "--p": `${(read.filter((id) => data.lessons.some((l) => l.id === id)).length / Math.max(1, total)) * 100}%` } as CSSProperties} /></div>
-        <p>{total} lessons, about {Math.round(minutes / 60 * 10) / 10} hours of reading. Lungs, brain, heart and how they work together.</p>
+        <p>{total} lessons, about {Math.round(minutes / 60 * 10) / 10} hours of reading. {blurb}</p>
         {first && <button className="btn btn--primary" onClick={() => setOpen(first)}>{read.length ? "Continue" : "Start"} with {first.title}</button>}
       </div>
       <div className="bl-tabs" role="tablist" aria-label="Learn sections">
-        {([["lessons", "Lessons"], ["people", "Who studies this"], ["myths", "Myths vs facts"], ["glossary", "Glossary"]] as Array<[View, string]>).map(([id, label]) => (
+        {([["lessons", "Lessons"], ["people", "Who studies this"], ["myths", "Myths vs facts"], ["glossary", "Glossary"]] as Array<[View, string]>).filter(([id]) => id === "lessons" || (id === "people" ? data.experts.length + data.societies.length > 0 : id === "myths" ? data.myths.length > 0 : data.glossary.length > 0)).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={view === id} className={view === id ? "is-on" : ""} onClick={() => setView(id)}>{label}</button>
         ))}
       </div>

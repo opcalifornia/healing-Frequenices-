@@ -1,0 +1,35 @@
+/* Your mind guide and the reframe tool. Classes start with mind or rf. */
+.mind__hero { --sec-1: #b9a6ff; }
+.mind__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.mind__loop { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; counter-reset: none; }
+.mind__step { position: relative; padding: 18px; border-radius: 20px; background: var(--r-surface); border: 1px solid var(--r-line); display: grid; gap: 6px; align-content: start; }
+.mind__step b { font-size: 2rem; line-height: 1; letter-spacing: -0.04em; color: var(--r-text-3); }
+.mind__step h3 { font-size: 1.2rem; }
+.mind__step p { color: var(--r-text-2); line-height: 1.5; font-size: 0.93rem; }
+.mind__step--you { border-color: #b9a6ff; background: color-mix(in srgb, #7a5cff 16%, var(--r-surface)); }
+.mind__step--you b { color: #b9a6ff; }
+.mind__tag { justify-self: start; margin-top: 4px; padding: 3px 10px; border-radius: 999px; background: #b9a6ff; color: #14101f; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.mind__fine { margin-top: 18px; color: var(--r-text-3); font-size: 0.85rem; max-width: 70ch; line-height: 1.55; }
+
+.rf { padding: clamp(18px, 3vw, 28px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 760px; }
+.rf__steps { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rf__steps li { padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; color: var(--r-text-3); border: 1px solid var(--r-line); }
+.rf__steps li.is-on { background: var(--r-sand); color: #14140f; border-color: var(--r-sand); }
+.rf__steps li.is-done { color: var(--r-sage); border-color: var(--r-sage); }
+.rf__q { display: grid; gap: 10px; font-weight: 700; line-height: 1.5; }
+.rf textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; background: var(--r-bg); border: 1px solid var(--r-line); color: inherit; font: inherit; font-weight: 500; resize: vertical; }
+.rf textarea:focus-visible { outline: 2px solid var(--r-sand); outline-offset: 1px; }
+.rf__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rf__prompts { padding-left: 18px; display: grid; gap: 6px; font-weight: 500; color: var(--r-text-2); }
+.rf__fine, .rf__safe { font-size: 0.85rem; font-weight: 500; color: var(--r-text-3); line-height: 1.5; }
+.rf__nav { display: flex; gap: 10px; flex-wrap: wrap; }
+.rf__nav .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.rf__link { color: var(--r-sand); text-decoration: underline; font: inherit; }
+.rf__done { display: grid; gap: 12px; }
+.rf__pair { padding: 12px 14px; border-radius: 14px; background: var(--r-surface); line-height: 1.5; overflow-wrap: anywhere; }
+.rf__pair span { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--r-text-3); margin-bottom: 2px; }
+.rf__pair--new { border-left: 4px solid var(--r-sage); }
+.rf__past summary { cursor: pointer; font-weight: 800; }
+.rf__past ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.rf__past li { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--r-surface); font-size: 0.9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.rf__past small { color: var(--r-text-3); }
