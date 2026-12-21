@@ -66,4 +66,13 @@ export const ROUTINE_MUSCLES: Record<string, { muscles: Muscle[]; goodFor: strin
   bedtime: { muscles: ["hips", "glutes", "lowerBack", "hamstrings", "upperBack"], goodFor: ["Winding down", "Hip and back tightness", "Sleep"] },
   taichi: { muscles: ["quads", "glutes", "calves", "core", "shoulders"], goodFor: ["Balance and falls", "Relaxed focus", "Leg strength"] },
   brocades: { muscles: ["shoulders", "arms", "upperBack", "core", "quads", "neck"], goodFor: ["Posture", "Energy", "Gentle strength"] },
+  rise: { muscles: ["neck", "shoulders", "core", "hips", "hamstrings"], goodFor: ["Morning stiffness", "Getting going", "Mobility"] },
+  neck: { muscles: ["neck", "shoulders", "upperBack", "chest"], goodFor: ["Screen time", "Neck and shoulder tension", "Posture"] },
+  hips: { muscles: ["hips", "glutes", "lowerBack", "hamstrings", "core"], goodFor: ["Sitting all day", "Hip and back tightness", "Mobility"] },
+  unwind: { muscles: ["hips", "glutes", "lowerBack", "hamstrings", "upperBack"], goodFor: ["Winding down", "Back tightness", "Sleep"] },
+  flooryoga: { muscles: ["shoulders", "upperBack", "core", "lowerBack", "hips", "glutes", "hamstrings"], goodFor: ["Flexibility", "Back comfort", "Stress"] },
+  balance: { muscles: ["calves", "quads", "glutes", "core", "hips"], goodFor: ["Balance and falls", "Ankle and leg strength", "Confidence on your feet"] },
+  brocades2: { muscles: ["shoulders", "arms", "upperBack", "core", "quads", "lowerBack"], goodFor: ["Posture", "Energy", "Gentle strength"] },
+  taichi2: { muscles: ["quads", "glutes", "calves", "core", "shoulders"], goodFor: ["Balance and falls", "Relaxed focus", "Leg strength"] },
+  chair: { muscles: ["neck", "shoulders", "upperBack", "arms", "lowerBack", "hips"], goodFor: ["Limited mobility", "Sitting all day", "Gentle movement"] },
 };

@@ -442,7 +442,7 @@ export function safeTechnique(id: string, f: ReturnType<typeof flags>): string {
 
 /** Move routines that need a seated alternative for limited mobility. */
 export function safeRoutine(id: string, f: ReturnType<typeof flags>): string {
-  return f.seated && id !== "desk" ? "desk" : id;
+  return f.seated && id !== "desk" && id !== "chair" ? "desk" : id;
 }
 
 export const dayMinutes = (d: ProgramDay) =>

@@ -243,3 +243,15 @@ a.src-link:hover { color: var(--r-sand); }
 .sguide__honest { background: color-mix(in srgb, var(--r-sage) 18%, var(--r-surface)); border: 1px solid var(--r-line); border-radius: 18px; padding: 14px 18px; margin-bottom: 14px; }
 .sguide__honest h3 { margin-bottom: 6px; }
 .sguide__honest ul { padding-left: 18px; display: grid; gap: 6px; color: var(--r-text-2); line-height: 1.5; }
+
+/* One aura look for every section hero: stronger, saturated colour that slowly breathes, in the section's own colours. */
+.sec-hero { background: #07090c; isolation: isolate; }
+.sec-hero .aurora { z-index: -1; filter: saturate(1.35); }
+.sec-hero .aurora__b { opacity: 0.9; filter: blur(52px); animation: aura-breathe 9s ease-in-out infinite; }
+.sec-hero .aurora__b--1 { width: 70vmax; height: 70vmax; left: 8%; top: -22vmax; background: radial-gradient(circle, var(--sec-1), transparent 66%); }
+.sec-hero .aurora__b--2 { width: 52vmax; height: 52vmax; left: -14vmax; right: auto; top: 6vmax; background: radial-gradient(circle, var(--sec-2), transparent 66%); animation-delay: -3s; opacity: 0.75; }
+.sec-hero .aurora__b--3 { width: 46vmax; height: 46vmax; left: auto; right: -12vmax; top: 2vmax; background: radial-gradient(circle, var(--sec-3, var(--sec-2)), transparent 66%); animation-delay: -6s; opacity: 0.6; }
+@keyframes aura-breathe { 0%, 100% { scale: 0.88; } 50% { scale: 1.08; } }
+.sec-hero h1 { font-size: clamp(2.8rem, 9vw, 5.6rem); letter-spacing: -0.04em; line-height: 0.98; }
+.sec-hero p { color: rgba(243, 239, 230, 0.82); }
+@media (prefers-reduced-motion: reduce) { .sec-hero .aurora__b { animation: none; } }

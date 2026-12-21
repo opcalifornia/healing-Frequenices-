@@ -109,6 +109,129 @@ export const ROUTINES: Routine[] = [
       { name: "Wise owl looks back", secs: 70, cue: "Turn your head slowly to look over one shoulder, then the other. Keep your chest still.", a: "owlL", b: "owlR", period: 8 },
     ],
   },
+  // Added set. These reuse existing poses only. Background reading for the copy:
+  // stretching and seated exercise: https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/sitting-exercises/
+  // balance exercise: https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/balance-exercises/
+  // yoga, tai chi, qigong: https://www.nccih.nih.gov/health/yoga-what-you-need-to-know,
+  // https://www.nccih.nih.gov/health/tai-chi-what-you-need-to-know, https://www.nccih.nih.gov/health/qigong-what-you-need-to-know
+  {
+    id: "rise", name: "Bedside wake-up", minutes: 5, kind: "stretch", hue: 30, next: "energize",
+    when: "Before you leave the bedroom. It starts sitting on the edge of the bed.",
+    moves: [
+      { name: "Sit tall and breathe", secs: 30, cue: "Sit on the edge of the bed, feet flat. Take three slow breaths.", a: "seated" },
+      { name: "Seated reach", secs: 30, cue: "Interlace your fingers and press your palms up. Lower as you breathe out.", a: "seated", b: "seatedReach", period: 5 },
+      { name: "Chest opener", secs: 30, cue: "Hands behind you on the bed. Lift your chest and let your shoulders roll back.", a: "seated", b: "chestOpen", period: 5 },
+      { name: "Seated twist", secs: 40, cue: "Turn from your belly, not your neck. Go only as far as feels easy.", a: "seated", b: "seatedTwist", period: 7, sides: true },
+      { name: "Stand up slowly", secs: 30, cue: "Stand, pause, then sit back down. Take your time on the first one.", easier: "Stay seated and press your feet into the floor instead.", a: "seated", b: "stand", period: 6 },
+      { name: "Hold up the sky", secs: 40, cue: "Breathe in and press your palms up. Breathe out and let them float down.", a: "heavensDown", b: "heavens", period: 8 },
+      { name: "Side bend", secs: 40, cue: "Arms up, lean gently to one side. Breathe into your ribs.", easier: "Keep one hand on your hip.", a: "reach", b: "sideBend", period: 6, sides: true },
+      { name: "Calf raises", secs: 30, cue: "Rise onto your toes, lower slowly. Hold the wall or a dresser.", a: "stand", b: "calfUp", period: 2.5 },
+      { name: "Shrug and drop", secs: 30, cue: "Lift your shoulders to your ears, then let them fall. You're up.", a: "stand", b: "shrug", period: 3 },
+    ],
+  },
+  {
+    id: "neck", name: "Neck and shoulders reset", minutes: 4, kind: "stretch", hue: 200, next: "relax",
+    when: "When your shoulders have crept up toward your ears. Standing, or sitting tall in a chair.",
+    moves: [
+      { name: "Shoulder shrugs", secs: 30, cue: "Lift your shoulders up, hold for a breath, then let them drop.", a: "stand", b: "shrug", period: 4 },
+      { name: "Neck tilts", secs: 40, cue: "Ear toward shoulder, slowly side to side. No rolling your head back.", a: "neckTilt", b: "neckTiltR", period: 7 },
+      { name: "Look over each shoulder", secs: 40, cue: "Turn your head slowly one way, then the other. Keep your chest facing forward.", a: "owlL", b: "owlR", period: 8 },
+      { name: "Reach up", secs: 30, cue: "Breathe in and reach both arms up. Breathe out and lower them.", easier: "Reach only to shoulder height.", a: "stand", b: "reach", period: 6 },
+      { name: "Push and gather", secs: 40, cue: "Round your upper back as you push your palms forward. Squeeze your shoulder blades as you draw them back.", a: "gather", b: "pushOut", period: 6 },
+      { name: "Side bend", secs: 40, cue: "Arms up, lean gently to one side. Feel the stretch from hip to armpit.", easier: "Keep the lower hand on your hip.", a: "reach", b: "sideBend", period: 6, sides: true },
+      { name: "Let them hang", secs: 20, cue: "Arms loose by your sides. Notice where your shoulders sit now.", a: "stand" },
+    ],
+  },
+  {
+    id: "hips", name: "Hips and lower back", minutes: 6, kind: "stretch", hue: 320, next: "relax",
+    when: "On a mat or carpet, after a long day of sitting. Go slowly and skip anything that hurts.",
+    moves: [
+      { name: "Cat and cow", secs: 60, cue: "On hands and knees. Breathe in, belly drops. Breathe out, round your back.", easier: "Put a folded towel under your knees.", a: "cow", b: "cat", period: 7 },
+      { name: "Child's pose", secs: 45, cue: "Knees wide, hips back toward your heels, arms long. Breathe into your lower back.", easier: "Put a pillow under your hips or chest.", a: "child" },
+      { name: "Low lunge", secs: 60, cue: "Back knee down, front knee over ankle. Let your hips sink a little with each breath out.", easier: "Keep your hands on your front thigh.", a: "lunge", b: "lungeReach", period: 8, sides: true },
+      { name: "Figure four", secs: 60, cue: "On your back, ankle over the opposite knee. Draw the legs in gently.", easier: "Keep the bottom foot on the floor.", a: "figure4", b: "figure4Deep", period: 8, sides: true },
+      { name: "Bridge", secs: 45, cue: "Feet flat, knees bent. Lift your hips on the breath in, lower on the breath out.", a: "bridgeDown", b: "bridge", period: 6 },
+      { name: "Knees side to side", secs: 50, cue: "Let your knees fall gently to one side, then the other. Shoulders stay down.", a: "kneesLeft", b: "kneesRight", period: 8 },
+      { name: "Rest", secs: 40, cue: "Lie still. Let your lower back settle into the floor.", a: "lying" },
+    ],
+  },
+  {
+    id: "unwind", name: "Lying-down unwind", minutes: 6, kind: "stretch", hue: 240, next: "sleep",
+    when: "In bed, flat on your back, with the lights low. Nothing to get up for afterwards.",
+    moves: [
+      { name: "Settle", secs: 40, cue: "Lie on your back. Let your jaw, shoulders and hands go soft.", a: "lying" },
+      { name: "Knees side to side", secs: 60, cue: "Knees bent. Let them fall slowly to each side.", a: "kneesLeft", b: "kneesRight", period: 10 },
+      { name: "Figure four", secs: 60, cue: "Ankle over the opposite knee. Draw the legs in a little and breathe.", easier: "Keep the bottom foot on the bed.", a: "figure4", b: "figure4Deep", period: 9, sides: true },
+      { name: "Slow bridge", secs: 40, cue: "Lift your hips slowly, then lower one bone at a time.", easier: "Skip the lift and just press your feet down.", a: "bridgeDown", b: "bridge", period: 8 },
+      { name: "Legs up", secs: 80, cue: "Legs up the headboard or wall, arms out. Breathe out longer than in.", easier: "Rest your calves on pillows instead.", a: "legsUp" },
+      { name: "Rest", secs: 80, cue: "Legs down. Stay still and let your breath slow on its own.", a: "lying" },
+    ],
+  },
+  {
+    id: "flooryoga", name: "Soft floor yoga", minutes: 9, kind: "yoga", hue: 300, next: "relax",
+    when: "Evening, on a mat or carpet. Nothing standing and nothing fast.",
+    moves: [
+      { name: "Child's pose", secs: 50, cue: "Knees wide, forehead down, arms long. Arrive here first.", easier: "Put a pillow under your hips or chest.", a: "child" },
+      { name: "Cat and cow", secs: 60, cue: "On hands and knees. Breathe in, belly drops. Breathe out, round your back.", easier: "Put a folded towel under your knees.", a: "cow", b: "cat", period: 8 },
+      { name: "Low lunge", secs: 50, cue: "Back knee down, front knee over ankle. Lift your arms if it feels good.", easier: "Keep your hands on your front thigh.", a: "lunge", b: "lungeReach", period: 8, sides: true },
+      { name: "Butterfly", secs: 50, cue: "Sit with the soles of your feet together, knees wide. Fold forward a little.", easier: "Sit on a cushion.", a: "butterfly", b: "butterflyFold", period: 8 },
+      { name: "Bridge", secs: 50, cue: "On your back, feet flat. Lift your hips on the breath in, lower on the breath out.", a: "bridgeDown", b: "bridge", period: 7 },
+      { name: "Figure four", secs: 60, cue: "Ankle over the opposite knee. Draw the legs in gently.", easier: "Keep the bottom foot on the floor.", a: "figure4", b: "figure4Deep", period: 8, sides: true },
+      { name: "Knees side to side", secs: 50, cue: "Let your knees fall slowly to each side. Shoulders stay down.", a: "kneesLeft", b: "kneesRight", period: 9 },
+      { name: "Legs up the wall", secs: 60, cue: "Legs up a wall, arms out. Let your belly rise and fall.", easier: "Rest your calves on a chair instead.", a: "legsUp" },
+      { name: "Rest", secs: 90, cue: "Lie still. Let the floor hold you. Notice your breath.", a: "lying" },
+    ],
+  },
+  {
+    id: "balance", name: "Steady on your feet", minutes: 6, kind: "stretch", hue: 100, next: "focus",
+    when: "Next to a counter or sturdy chair you can hold. Going slowly is the practice.",
+    moves: [
+      { name: "Stand tall", secs: 30, cue: "Feet hip-width. Feel your weight spread across both feet.", a: "stand" },
+      { name: "Weight shifts", secs: 50, cue: "Shift your weight slowly onto one foot, then the other. Both feet stay down.", a: "shiftLeft", b: "shiftRight", period: 6 },
+      { name: "Heel raises", secs: 40, cue: "Rise onto your toes, pause, lower slowly. Fingertips on the counter.", a: "stand", b: "calfUp", period: 3 },
+      { name: "One-foot stand", secs: 60, cue: "Shift onto one leg and lift the other foot just off the floor. Keep a hand on the counter.", easier: "Keep your toes on the floor and only lighten the foot.", a: "shiftLeft", sides: true },
+      { name: "Sit to stand", secs: 50, cue: "From a chair, stand up, then sit down slowly. Try it without your hands.", easier: "Push off the armrests or your thighs.", a: "seated", b: "stand", period: 6 },
+      { name: "Heel-to-toe walk", secs: 50, cue: "Walk a line, placing one heel just in front of the other toes. Stay within reach of the counter.", easier: "Leave a small gap between your feet.", a: "walkA", b: "walkB", period: 2.4 },
+      { name: "Wide stance sink", secs: 40, cue: "Step your feet wide. Bend your knees a little, then stand tall again.", easier: "Use a narrower stance.", a: "stand", b: "horse", period: 6 },
+      { name: "Finish", secs: 20, cue: "Stand quietly. Notice how your feet meet the floor.", a: "stand" },
+    ],
+  },
+  {
+    id: "brocades2", name: "Qigong: Eight Brocades, part two", minutes: 6, kind: "qigong", hue: 25, next: "energize",
+    when: "After part one, or on its own. The last four movements of Ba Duan Jin, kept gentle.",
+    moves: [
+      { name: "Sway the head and tail", secs: 80, cue: "Knees soft, hands on your thighs. Shift to one side and let your body lean with it, then the other.", easier: "Stand taller and make the sway smaller.", a: "shiftLeft", b: "shiftRight", period: 8 },
+      { name: "Reach up, fold down", secs: 80, cue: "Reach up, then slide your hands down the backs of your legs as far as is comfortable. Roll up slowly.", easier: "Stop at your knees and keep them bent.", a: "heavens", b: "fold", period: 10 },
+      { name: "Press the fists", secs: 80, cue: "Sink a little. Soft fists at your waist. Press them slowly forward with wide eyes, then draw back.", a: "gather", b: "pushOut", period: 6 },
+      { name: "Bounce on the toes", secs: 60, cue: "Rise onto your toes and let your heels drop softly. Keep it light.", easier: "Hold a chair back and keep your heels low.", a: "stand", b: "calfUp", period: 2 },
+      { name: "Closing", secs: 40, cue: "Hands rest over your belly. Stand quietly and let your breath settle.", a: "soft" },
+    ],
+  },
+  {
+    id: "taichi2", name: "Tai chi: slow flow", minutes: 7, kind: "taichi", hue: 165, next: "meditate",
+    when: "Standing, with room to open your arms. A longer, slower set to try after Tai chi basics.",
+    moves: [
+      { name: "Opening hands", secs: 60, cue: "Let your hands float up to chest height as you breathe in. Sink your knees and lower them as you breathe out.", a: "heavensDown", b: "gather", period: 8 },
+      { name: "Rise and sink", secs: 50, cue: "Bend your knees a little, then rise. Keep your head level, as if it hangs from a thread.", a: "stand", b: "soft", period: 8 },
+      { name: "Shift and settle", secs: 70, cue: "Pour your weight into one leg, pause, then pour it into the other. Slower than feels natural.", easier: "Hold a chair back with one hand.", a: "shiftLeft", b: "shiftRight", period: 10 },
+      { name: "Cloud hands", secs: 100, cue: "One hand floats at face height, the other at your belly. Turn your waist and let them trade places.", a: "cloudL", b: "cloudR", period: 10 },
+      { name: "Push and gather", secs: 70, cue: "Breathe out, push your palms gently forward. Breathe in, draw them back toward your chest.", a: "gather", b: "pushOut", period: 9 },
+      { name: "Closing", secs: 50, cue: "Hands rest over your belly. Stand quietly and notice how you feel.", a: "soft" },
+    ],
+  },
+  {
+    id: "chair", name: "Chair stretch", minutes: 4, kind: "stretch", hue: 190, next: "relax",
+    when: "Fully seated from start to finish. Use a sturdy chair that doesn't roll.",
+    moves: [
+      { name: "Sit tall", secs: 30, cue: "Feet flat, hands on your thighs. Grow tall through the top of your head.", a: "seated" },
+      { name: "Seated reach", secs: 40, cue: "Interlace your fingers and press your palms up. Lower as you breathe out.", easier: "Reach one arm at a time.", a: "seated", b: "seatedReach", period: 6 },
+      { name: "Chest opener", secs: 40, cue: "Hands behind you on the seat. Squeeze your shoulder blades and lift your chest.", a: "seated", b: "chestOpen", period: 6 },
+      { name: "Seated twist", secs: 50, cue: "Turn from your belly, not your neck. Hold the chair back for support.", a: "seated", b: "seatedTwist", period: 8, sides: true },
+      { name: "Twist side to side", secs: 40, cue: "Now flow slowly from one side to the other. Keep both feet planted.", a: "seatedTwist", b: "seatedTwistR", period: 8 },
+      { name: "Wrist stretch", secs: 30, cue: "Arm out, gently draw your fingers back, then down.", a: "wristStretch", b: "wristStretch2", period: 5 },
+      { name: "Settle", secs: 30, cue: "Hands on your thighs. Three slow breaths, each one a little longer on the way out.", a: "seated" },
+    ],
+  },
 ];
 
 export interface MoveFinding {

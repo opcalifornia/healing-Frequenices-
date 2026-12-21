@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Aurora, Reveal, TiltCard, ZoomPage } from "../rooted/motion";
 import { SECTIONS, OFFLINE_PROMPTS } from "../rooted/sections";
 import { SectionArt } from "../rooted/SectionArt";
-import { useActiveProfile } from "../store/user";
+import { useActiveProfile, useIsKid } from "../store/user";
+import { TodayExtras } from "../rooted/TodayExtras";
 import { useWater, useWaterGoal, todayKey } from "../store/nourish";
 import { useAbout } from "../store/wellness";
 import { usePracticeLog } from "../store/practice";
@@ -52,7 +53,8 @@ export default function Hub() {
   const needsSetup = !about.onboarded && !about.skipped && !about.firstWin;
   const brandNew = needsSetup && entries.length === 0;
   const goalText = about.goals.map((g) => GOAL_SHORT[g]);
-  const sections = [...SECTIONS].sort((a, b) => Number(b.live) - Number(a.live) || sectionRank(b.id, about.goals) - sectionRank(a.id, about.goals));
+  const kid = useIsKid();
+  const sections = [...SECTIONS].filter((x) => !(kid && x.id === "rituals")).sort((a, b) => Number(b.live) - Number(a.live) || sectionRank(b.id, about.goals) - sectionRank(a.id, about.goals));
   const topPick = about.goals.length ? sections.filter((s) => s.live && sectionRank(s.id, about.goals) > 0).slice(0, 2).map((s) => s.id) : [];
 
   const navigate = useNavigate();
@@ -128,6 +130,7 @@ export default function Hub() {
           </div>
         )}
       </header>
+      <TodayExtras hideRituals={kid} />
 
       {!needsSetup && <div className="hub__mood"><MoodCheck /></div>}
       <section className="hub__cal hub__scan" aria-label="Scan a product">

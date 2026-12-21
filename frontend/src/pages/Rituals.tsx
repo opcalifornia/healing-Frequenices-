@@ -12,6 +12,7 @@ import { computeSchedule, countDone, dayKey, lastSeven, niceTime, ritualNow, str
 import { syncRitualReminders } from "../rooted/ritualReminders";
 import { useRituals, useRitualLog, useRitualPrefs } from "../store/rituals";
 import { useEvents } from "../store/calendar";
+import { useIsKid } from "../store/user";
 import { eventsIcs, appLink } from "../rooted/calendarIcs";
 import { saveTextFile } from "../rooted/download";
 import "../rooted/rooted.css";
@@ -224,7 +225,21 @@ function History() {
   );
 }
 
+/** Rituals include supplements and caffeine, so kids profiles don't get them. */
+export function KidNote() {
+  return (
+    <ZoomPage className="rooted rituals">
+      <div className="kid-note">
+        <h1>Rituals are for grown-ups</h1>
+        <p className="rooted__lead">These drinks include supplements and caffeine, so they're turned off for kids profiles. Breathing, movement and sound sessions are all open.</p>
+        <Link className="btn btn--primary" to="/breathe">Go to Breathe</Link>
+      </div>
+    </ZoomPage>
+  );
+}
+
 export default function Rituals() {
+  const kid = useIsKid();
   const prefs = useRitualPrefs();
   const accept = useRituals((s) => s.acceptDisclaimer);
   const [setup, setSetup] = useState(false);
@@ -234,6 +249,7 @@ export default function Rituals() {
   // Ask for wake and bed time once, right after the disclaimer.
   useEffect(() => { if (prefs.disclaimerSeen && !prefs.onboarded) { const t = setTimeout(() => setSetup(true), 400); return () => clearTimeout(t); } }, [prefs.disclaimerSeen, prefs.onboarded]);
 
+  if (kid) return <KidNote />;
   return (
     <ZoomPage className="rooted rituals">
       <Disclaimer open={!prefs.disclaimerSeen} onAccept={accept} />

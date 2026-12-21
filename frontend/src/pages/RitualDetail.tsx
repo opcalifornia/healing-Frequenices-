@@ -8,7 +8,8 @@ import { Footer } from "../components/Footer";
 import { RITUAL_DISCLAIMER, SESSION_EVIDENCE, ritualById, type Ingredient } from "../rooted/rituals";
 import { RitualArt } from "../rooted/RitualArt";
 import { RitualPlayer } from "../rooted/RitualPlayer";
-import { Disclaimer } from "./Rituals";
+import { Disclaimer, KidNote } from "./Rituals";
+import { useIsKid } from "../store/user";
 import { dayKey, niceTime } from "../rooted/ritualLogic";
 import { useRituals, useRitualLog, useRitualPrefs } from "../store/rituals";
 import "../rooted/rooted.css";
@@ -42,6 +43,7 @@ export default function RitualDetail() {
   const { id = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const ritual = ritualById(id);
+  const kid = useIsKid();
   const prefs = useRitualPrefs();
   const accept = useRituals((s) => s.acceptDisclaimer);
   const toggleDrink = useRituals((s) => s.toggleDrink);
@@ -54,6 +56,7 @@ export default function RitualDetail() {
   useEffect(() => { if (params.get("play") === "1" && prefs.disclaimerSeen) { setPlaying(true); setParams({}, { replace: true }); } }, [params, prefs.disclaimerSeen, setParams]);
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
   if (!ritual) return <Navigate to="/rituals" replace />;
+  if (kid) return <KidNote />;
 
   const d = log[dayKey()]?.[ritual.id] ?? {};
   const names = ritual.recipe.ingredients.map((i) => i.name);
