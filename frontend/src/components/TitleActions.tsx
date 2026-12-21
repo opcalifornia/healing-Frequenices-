@@ -29,7 +29,7 @@ export function PlayButton({ title, small, label }: { title: Title; small?: bool
 export function FavoriteButton({ title, small }: { title: Title; small?: boolean }) {
   const has = useLibrary().favorites.includes(title.id);
   const toggle = useUser((s) => s.toggleFavorite);
-  const verb = title.comingSoon ? "Remind me" : "My Stuff";
+  const verb = title.comingSoon ? "Save to My Stuff" : "My Stuff";
   return (
     <button
       className={`icon-btn ${small ? "icon-btn--small" : ""}`}
@@ -38,7 +38,7 @@ export function FavoriteButton({ title, small }: { title: Title; small?: boolean
       title={has ? "Remove from My Stuff" : verb}
       onClick={() => toggle(title.id)}
     >
-      <Icon name={has ? "check" : title.comingSoon ? "bell" : "plus"} size={small ? 18 : 22} />
+      <Icon name={has ? "check" : "plus"} size={small ? 18 : 22} />
     </button>
   );
 }
@@ -48,7 +48,7 @@ export function RemindButton({ title }: { title: Title }) {
   const toggle = useUser((s) => s.toggleFavorite);
   return (
     <button className={`btn ${has ? "btn--secondary" : "btn--primary"}`} aria-pressed={has} onClick={() => toggle(title.id)}>
-      <Icon name={has ? "check" : "bell"} size={22} /> {has ? "Reminder set" : "Remind Me"}
+      <Icon name={has ? "check" : "plus"} size={22} /> {has ? "Saved to My Stuff" : "Save for later"}
     </button>
   );
 }

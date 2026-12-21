@@ -323,7 +323,7 @@ export default function Breathe() {
           <h2>Understand your breath</h2>
           <p className="rooted__lead">Lessons on your lungs, your brain and your heart, the researchers behind them, the myths to drop, and a glossary. Every claim has an evidence rating and sources you can open.</p>
         </Reveal>
-        <Reveal><LearnHub data={LEARN_DATA} onTry={(l) => {
+        <Reveal><LearnHub data={LEARN_DATA} openId={new URLSearchParams(window.location.hash.split("?")[1]?.split("#")[0] ?? "").get("lesson")} onTry={(l) => {
           const id = l.tryIt?.technique;
           const t = id ? TECHNIQUES.find((x) => x.id === id) : undefined;
           if (t) { setOpen(t); setMins(t.minutes[0] ?? 0); return; }

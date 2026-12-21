@@ -5,6 +5,7 @@ import { NavBar } from "./components/NavBar";
 import { useUser } from "./store/user";
 import { useCatalogStore } from "./store/catalog";
 import { MiniPlayer } from "./components/MiniPlayer";
+import { VideoPlayer } from "./components/VideoPlayer";
 import { SafetyNotice } from "./components/SafetyNotice";
 import { useMediaSession } from "./hooks/useMediaSession";
 import { usePlayer } from "./store/player";
@@ -203,6 +204,7 @@ export default function App() {
         </AnimatePresence>
       </Suspense>
       {!onPicker && <MiniPlayer />}
+      <VideoPlayer />
       <HoverPreview />
       <PlayerGate />
       {!onPicker && activeProfile && <UnlockNotice />}

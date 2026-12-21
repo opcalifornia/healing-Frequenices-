@@ -80,7 +80,7 @@ export default function MindGuide() {
           <h2>Understand the mechanism</h2>
           <p className="rooted__lead">Each lesson has an evidence rating and sources you can open. Findings from animals are labelled.</p>
         </Reveal>
-        <Reveal><LearnHub data={MIND_DATA} blurb="Reward, threat, context and self-talk." onTry={(l) => go(l.tryIt?.to)} /></Reveal>
+        <Reveal><LearnHub data={MIND_DATA} openId={new URLSearchParams(window.location.hash.split("?")[1]?.split("#")[0] ?? "").get("lesson")} blurb="Reward, threat, context and self-talk." onTry={(l) => go(l.tryIt?.to)} /></Reveal>
         <p className="mind__fine">General education, not medical or mental-health advice, and not a substitute for care. If you are in crisis in the US, call or text 988.</p>
       </section>
       <Footer />

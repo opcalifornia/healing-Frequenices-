@@ -1,0 +1,10 @@
+.shows-strip { padding: 8px var(--gutter) 48px; display: grid; gap: 14px; }
+.shows-strip h2 { font-size: 1.3rem; }
+.shows-strip__list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.shows-strip__list button { width: 100%; display: grid; gap: 6px; text-align: left; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); }
+.shows-strip__list span { font-size: 0.82rem; color: rgba(255, 255, 255, 0.7); }
+.shows-strip__list i { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+.shows-strip__list b { display: block; height: 100%; background: #19e3c4; }
+.shows-strip__preview { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 16px 18px; border-radius: 16px; border: 1px dashed rgba(255, 255, 255, 0.28); }
+.shows-strip__preview div { display: grid; gap: 4px; max-width: 56ch; }
+.shows-strip__preview span { font-size: 0.88rem; color: rgba(255, 255, 255, 0.7); line-height: 1.45; }
