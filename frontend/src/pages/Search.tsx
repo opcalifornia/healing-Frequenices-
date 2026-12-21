@@ -9,6 +9,7 @@ import { searchTitles, useCatalog, useCatalogStore } from "../store/catalog";
 import { api } from "../api/client";
 import { effectiveSearch } from "../rooted/searchTerms";
 import type { Title } from "../types";
+import { searchEverything } from "../rooted/globalSearch";
 import "./Search.css";
 
 const SUGGESTIONS = ["Deep Sync", "Delta", "Theta", "40 Hz", "Brown noise", "528", "Sleep", "Focus", "Coming soon"];
@@ -64,6 +65,8 @@ export default function Search() {
 
   const local = useMemo(() => (catalog ? searchTitles(catalog, term.query) : []), [catalog, term.query]);
   const results = remote ?? local;
+  const groups = useMemo(() => searchEverything(q), [q]);
+  const more = groups.reduce((n, g) => n + g.total, 0);
   const topIds = catalog?.sections.home.rails.find((r) => r.id === "top10")?.titleIds ?? [];
 
   return (
@@ -77,7 +80,7 @@ export default function Search() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search sessions, shows, bands or Hz"
+          placeholder="Search the whole app: sessions, recipes, breathing, lessons"
           autoComplete="off"
           enterKeyHint="search"
         />
@@ -99,14 +102,26 @@ export default function Search() {
           <motion.section key="results" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-live="polite">
             <h2 className="search__heading">{term.softened
                 ? results.length ? `${results.length} relaxing result${results.length === 1 ? "" : "s"}` : "Nothing found yet"
-                : results.length ? `${results.length} result${results.length === 1 ? "" : "s"} for “${q}”` : `No results for “${q}”`}</h2>
-            {results.length ? (
-              <div className="grid" role="list">
-                {results.map((t, i) => <Tile key={t.id} title={t} shape="landscape" index={i} />)}
-              </div>
-            ) : (
-              <p className="search__empty">Try a goal like “sleep”, a band like “theta”, or a number like “10 Hz”.</p>
+                : results.length + more ? `${results.length + more} result${results.length + more === 1 ? "" : "s"} for “${q}”` : `No results for “${q}”`}</h2>
+            {results.length > 0 && (
+              <>
+                {more > 0 && <h3 className="search__group">Sessions and shows</h3>}
+                <div className="grid" role="list">
+                  {results.map((t, i) => <Tile key={t.id} title={t} shape="landscape" index={i} />)}
+                </div>
+              </>
             )}
+            {groups.map((g) => (
+              <section key={g.kind} className="search__section" aria-label={g.kind}>
+                <h3 className="search__group">{{ Tool: "Tools", Breathing: "Breathing", Ritual: "Rituals", Program: "Programs", Combo: "Combos", Movement: "Movement", Lesson: "Lessons", Recipe: "Recipes", Food: "Foods", Nutrient: "Vitamins and minerals", Additive: "Additives" }[g.kind]}{g.total > g.hits.length ? ` (${g.hits.length} of ${g.total})` : ""}</h3>
+                <ul className="search__hits">
+                  {g.hits.map((h) => (
+                    <li key={h.id}><Link to={h.to} className="search__hit"><strong>{h.title}</strong><span>{h.sub}</span></Link></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            {results.length + more === 0 && <p className="search__empty">Try a goal like “sleep”, a food like “lentil”, a technique like “box”, or a number like “10 Hz”.</p>}
           </motion.section>
         ) : (
           <motion.section key="browse" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

@@ -42,6 +42,18 @@ export interface Episode {
   name: string;
   description: string;
   durationMin: number;
+  /** A hosted video for this episode. Episodes without one show as "Coming soon". */
+  media?: VideoMedia;
+}
+
+/** A video file the player can stream: an MP4 or WebM address (HLS .m3u8 plays in Safari). */
+export interface VideoMedia {
+  video: string;
+  poster?: string;
+  /** WebVTT caption files. */
+  captions?: Array<{ src: string; label: string; lang: string }>;
+  /** Seconds where the intro ends, to offer "Skip intro". */
+  introEnd?: number;
 }
 
 export interface Season {
@@ -80,6 +92,8 @@ export interface Title {
   category?: string;
   host?: string;
   seasons?: Season[];
+  /** A single hosted video for this title (a film or talk without episodes). */
+  media?: VideoMedia;
   /** Art direction: base hue 0..360 and pattern family. */
   art: { hue: number; pattern: "chladni" | "rings" | "wave" | "rosette" | "interference" };
 }

@@ -65,11 +65,11 @@ function Reader({ lesson, all, experts, onOpen, onTry }: { lesson: Lesson; all: 
 }
 
 /** The big Learn area: lessons, the people who study breathing, myths and a glossary. */
-export function LearnHub({ data, onTry, blurb = "Lungs, brain, heart and how they work together." }: { data: LearnData; onTry(l: Lesson): void; blurb?: string }) {
+export function LearnHub({ data, onTry, blurb = "Lungs, brain, heart and how they work together.", openId }: { data: LearnData; onTry(l: Lesson): void; blurb?: string; openId?: string | null }) {
   const [view, setView] = useState<View>("lessons");
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("All");
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<Lesson | null>(null);
+  const [open, setOpen] = useState<Lesson | null>(() => data.lessons.find((l) => l.id === openId) ?? null);
   const read = useReadLessons();
   const lessons = useMemo(() => {
     const w = q.toLowerCase().split(/\s+/).filter(Boolean);

@@ -1,4 +1,7 @@
+import { Icon } from "../components/Icon";
 import { useMemo, useState } from "react";
+import { nextUp, playablesOf } from "../rooted/videoLogic";
+import { useVideo, useWatched } from "../store/video";
 import { useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { PageTransition } from "../components/PageTransition";
@@ -68,8 +71,25 @@ function FrequencyFacts({ t }: { t: Title }) {
   );
 }
 
+/** Play or resume the right episode of a show that has video. */
+function WatchButton({ t }: { t: Title }) {
+  const list = playablesOf(t);
+  const watched = useWatched();
+  const play = useVideo((v) => v.play);
+  const up = nextUp(list, watched);
+  if (!up) return null;
+  return (
+    <button className="btn btn--primary" onClick={() => play(list, up.index)}>
+      <Icon name="play" size={22} /> {up.resume ? "Resume" : "Play"}{list.length > 1 ? ` ${list[up.index].sub.split(" · ").pop()}` : ""}
+    </button>
+  );
+}
+
 function Episodes({ t }: { t: Title }) {
   const [season, setSeason] = useState(1);
+  const list = playablesOf(t);
+  const play = useVideo((v) => v.play);
+  const watched = useWatched();
   const s = t.seasons?.find((x) => x.number === season) ?? t.seasons?.[0];
   if (!s) return null;
   return (
@@ -89,7 +109,12 @@ function Episodes({ t }: { t: Title }) {
           <motion.li key={ep.id} className="episode" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
             <div className="episode__thumb">
               <TileArt title={{ ...t, id: ep.id, art: { ...t.art, hue: (t.art.hue + i * 9) % 360 } }} shape="landscape" />
-              <span className="badge badge--soon">Coming soon</span>
+              {ep.media ? (
+                <button className="episode__play" onClick={() => play(list, list.findIndex((p) => p.id === ep.id))} aria-label={`Play ${ep.name}`}>
+                  <Icon name="play" size={26} />
+                </button>
+              ) : <span className="badge badge--soon">Coming soon</span>}
+              {ep.media && watched[ep.id] && <span className="episode__bar" aria-hidden="true"><i style={{ width: `${watched[ep.id].done ? 100 : Math.min(100, (watched[ep.id].t / Math.max(1, watched[ep.id].d)) * 100)}%` }} /></span>}
             </div>
             <div className="episode__body">
               <h3>{ep.number}. {ep.name}</h3>
@@ -158,7 +183,7 @@ export default function TitleDetail() {
           {t.host && <p className="detail__host">Hosted by {t.host}</p>}
           {t.kind === "session" && !t.comingSoon && <LengthPicker t={t} />}
           <div className="hero__actions">
-            {t.comingSoon ? <RemindButton title={t} /> : <PlayButton title={t} />}
+            {playablesOf(t).length > 0 ? <WatchButton t={t} /> : t.comingSoon ? <RemindButton title={t} /> : <PlayButton title={t} />}
             {!t.comingSoon && <FavoriteButton title={t} />}
           </div>
           {!t.comingSoon && (

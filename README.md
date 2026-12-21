@@ -11,7 +11,7 @@ evidence rating and a linked source. It has these sections:
   therapy, blue light, red light, UV and tanning beds.
 - **Healing Frequencies** (`/healing`): the binaural streaming section
   described below.
-- **Breathe** (`/breathe`): one-tap "I want to…" picks, six guided
+- **Breathe** (`/breathe`): one-tap "I want to…" picks, 14 guided
   techniques and a custom pattern builder. The full-screen pacer changes
   shape with the pattern (orb, box, triangle) and offers chimes, a rising
   and falling breath tone, nature soundscapes and haptics. Before and after
@@ -22,6 +22,8 @@ evidence rating and a linked source. It has these sections:
   spoken voice guidance (recorded clips in `public/audio/voice/` override the
   built-in voice), a camera heart rate and HRV check (`rooted/ppg.ts`), and
   daily reminders added to the phone's calendar.
+- **Shows and video**: shows play real video once an episode has a `media` address; see
+  [`docs/VIDEO_SETUP.md`](docs/VIDEO_SETUP.md). Search (`/search`) covers the whole app.
 - **Nourish** (`/nourish`): diet findings, a plate builder, a water tracker,
   fasting guidance, myth checks, and a Pantry of foods, herbs and teas that
   feeds a downloadable shopping list.
@@ -81,7 +83,7 @@ painted procedurally on canvas. There are no audio or image files.
 - **Back end:** FastAPI + MongoDB. Catalog API, search, accounts (JWT),
   multiple profiles, favorites, continue listening and saved custom sessions.
   Stripe and Cloudflare R2 hooks are in place but switched off.
-- **Content:** 69 sessions (including 8 Deep Sync programs), 22 coming-soon
+- **Content:** 67 sessions and 9 Deep Sync programs, 22 coming-soon
   shows and 6 Learn articles, all in `backend/app/seed/`.
 
 > Sessions may support relaxation, focus, or sleep. They are not medical
