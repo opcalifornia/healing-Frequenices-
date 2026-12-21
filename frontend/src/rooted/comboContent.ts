@@ -95,6 +95,78 @@ export const COMBOS: Combo[] = [
       { type: "breath", technique: "calm", minutes: 1 },
     ],
   },
+  // Added set. Seated swaps use "chair", which never leaves the seat. Breath holds only appear with the
+  // same no-hold swap the flows above use. Reading behind the copy:
+  // slow breathing and sighing: https://doi.org/10.1016/j.xcrm.2022.100895
+  // relaxation techniques: https://www.nccih.nih.gov/health/relaxation-techniques-what-you-need-to-know
+  // to-do list before bed: https://doi.org/10.1037/xge0000374
+  // activity in short bouts: https://www.who.int/publications/i/item/9789240015128
+  {
+    id: "lift", name: "Afternoon Lift", tagline: "Shake off the three o'clock dip", when: "midday", hue: 25, hue2: 60, goals: ["energy", "move"], evidence: "Weak",
+    why: "Standing up breaks a long sit, and a glass of water covers one common reason for feeling flat. Slow, even breathing steadies you for the rest of the day. Research on qigong is still early, so think of it as gentle movement first.",
+    steps: [
+      { type: "check", title: "Drink a glass of water", body: "We'll log 250 ml for you.", action: "water" },
+      { type: "move", routine: "brocades2", alt: { routine: "chair", when: "seated" } },
+      { type: "breath", technique: "equal", minutes: 2 },
+      { type: "frequency", goal: "energize", title: "Carry on with an energize session" },
+    ],
+  },
+  {
+    id: "hardtalk", name: "Before a Hard Conversation", tagline: "Steady first, then speak", when: "any", hue: 230, hue2: 190, goals: ["stress", "connect"], evidence: "Weak",
+    why: "Slow breathing lowers arousal in the short term. Loosening your neck and shoulders eases tension you may be holding. Writing your main point down first helps you say it plainly. This flow as a whole has not been studied.",
+    steps: [
+      { type: "breath", technique: "box", minutes: 2, alt: { technique: "calm", minutes: 2, when: "breathHoldCare" } },
+      { type: "move", routine: "neck", alt: { routine: "chair", when: "seated" } },
+      { type: "reflect", prompt: "What do you most want them to hear?", lines: 2, hint: "One plain sentence. Then one thing you want to understand about their side." },
+      { type: "breath", technique: "extended", minutes: 1 },
+    ],
+  },
+  {
+    id: "screens", name: "After a Long Screen Day", tagline: "Eyes up, shoulders down", when: "evening", hue: 205, hue2: 150, goals: ["aches", "stress", "move"], evidence: "Weak",
+    why: "A long screen day means hours of sitting, a fixed gaze and a stiff neck. Looking into the distance, moving your shoulders and a short walk break up all three. Evidence for eye breaks is thin, so take that step as a rest and nothing more.",
+    steps: [
+      { type: "check", title: "Screens down", body: "Put your phone and laptop out of reach for the next ten minutes." },
+      { type: "timer", title: "Look far away", body: "Find the farthest thing you can see, out of a window if you can. Rest your eyes on it and blink slowly.", secs: 40 },
+      { type: "move", routine: "neck", alt: { routine: "chair", when: "seated" } },
+      { type: "move", routine: "walk", minutes: 5, skipIf: "seated" },
+      { type: "breath", technique: "belly", minutes: 2 },
+      { type: "frequency", goal: "relax", title: "Ease into the evening with a relax session" },
+    ],
+  },
+  {
+    id: "lightsout", name: "Lights-Out Wind Down", tagline: "Empty your head, then lie down", when: "evening", hue: 245, hue2: 280, goals: ["sleep"], evidence: "Weak",
+    why: "In one small sleep-lab study, people who wrote a specific to-do list for the next day fell asleep faster than people who wrote about finished tasks. Gentle stretching and a longer breath out help your body slow down. One study is not proof, so see how it goes for you.",
+    steps: [
+      { type: "check", title: "Get ready for bed first", body: "Teeth, lights low, phone on the charger. The rest of this happens lying down." },
+      { type: "reflect", prompt: "What needs doing tomorrow?", lines: 3, hint: "Be specific. Once it's written down you don't have to hold it overnight." },
+      { type: "move", routine: "unwind", alt: { routine: "chair", when: "seated" } },
+      { type: "breath", technique: "extended", minutes: 3 },
+      { type: "frequency", goal: "sleep", title: "Drift off with a sleep session" },
+    ],
+  },
+  {
+    id: "sunup", name: "Morning Light and Move", tagline: "Daylight, water, then your legs", when: "morning", hue: 45, hue2: 140, goals: ["energy", "move"], evidence: "Moderate",
+    why: "Morning daylight helps set your body clock. A few minutes of stretching and an easy walk get you moving early, and short bouts count toward your week. Slow, even breathing gives you a steady start.",
+    steps: [
+      { type: "check", title: "Let the daylight in", body: "Open the curtains now. If you can, take the walk in this flow outside." },
+      { type: "check", title: "Drink a glass of water", body: "We'll log 250 ml for you.", action: "water" },
+      { type: "move", routine: "rise", alt: { routine: "chair", when: "seated" } },
+      { type: "move", routine: "walk", minutes: 5, skipIf: "seated" },
+      { type: "breath", technique: "resonance", minutes: 2 },
+      { type: "frequency", goal: "energize", title: "Step into the day with an energize session" },
+    ],
+  },
+  {
+    id: "weekahead", name: "Week Ahead Reset", tagline: "Close one week, open the next", when: "any", hue: 300, hue2: 215, goals: ["stress", "focus", "aches"], evidence: "Weak",
+    why: "Gentle yoga eases stiffness and stress. Looking back and then ahead helps you choose what matters before the week chooses for you. Setting up one small thing now makes tomorrow easier to start. The planning steps are common sense more than science.",
+    steps: [
+      { type: "move", routine: "flooryoga", alt: { routine: "chair", when: "seated" } },
+      { type: "reflect", prompt: "What can you put down from last week?", lines: 2, hint: "Something finished, something that went badly, something that was never yours to carry." },
+      { type: "reflect", prompt: "What matters most this week?", lines: 2, hint: "One or two things. If everything matters, nothing gets your best." },
+      { type: "check", title: "Make one thing easy", body: "Lay out clothes, pack a bag, or put one plan in your calendar. One small thing, done now." },
+      { type: "frequency", goal: "meditate", title: "Settle in with a meditation session" },
+    ],
+  },
 ];
 
 export const STEP_LABEL: Record<ComboStep["type"], string> = { breath: "Breathe", move: "Move", check: "Habit", timer: "Pause", reflect: "Reflect", ground: "Ground", frequency: "Listen" };

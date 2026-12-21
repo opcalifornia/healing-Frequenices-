@@ -4,6 +4,7 @@ import { TECHNIQUES, breathsPerMinute, customTechnique, type Technique } from ".
 import { usePractice, useBolts, useCustomPatterns, usePracticeLog, type CustomPattern } from "../store/practice";
 import { todayKey } from "../store/nourish";
 import { flags, useAbout } from "../store/wellness";
+import { useIsKid } from "../store/user";
 import { chime, unlockChime } from "./chime";
 import { Icon } from "../components/Icon";
 import { SourceLink } from "./ui";
@@ -30,7 +31,10 @@ export function AgainButton({ onStart }: { onStart(t: Technique, minutes: number
 }
 
 export function QuickPicks({ onStart }: { onStart(t: Technique, minutes: number): void }) {
-  const f = flags(useAbout().considerations);
+  const kid = useIsKid();
+  const base = flags(useAbout().considerations);
+  // Kids profiles get the no-hold versions.
+  const f = { ...base, breathHoldCare: base.breathHoldCare || kid, noPowerBreathing: base.noPowerBreathing || kid };
   const picks = [
     { label: "Settle in now", sub: "1 min · 4 in, 6 out", t: byId("calm"), m: 1, hue: 160 },
     { label: "When it feels like too much", sub: "1 min · physiological sigh", t: byId("sigh"), m: 1, hue: 200 },

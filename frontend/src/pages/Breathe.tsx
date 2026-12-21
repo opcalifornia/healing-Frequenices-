@@ -21,6 +21,7 @@ import { LEARN_DATA } from "../rooted/breatheLessons";
 import { chime, unlockChime } from "../rooted/chime";
 import { minutesOn, practiceStreak, usePractice, usePracticeLog } from "../store/practice";
 import { flags, useAbout } from "../store/wellness";
+import { useIsKid } from "../store/user";
 import { Footer } from "../components/Footer";
 import { Icon } from "../components/Icon";
 import { ScheduleButton } from "../rooted/CalendarUI";
@@ -137,6 +138,7 @@ export default function Breathe() {
   const [mins, setMins] = useState(1);
   const [run, setRun] = useState<{ t: Technique; m: number } | null>(null);
   const [building, setBuilding] = useState(false);
+  const kid = useIsKid();
   const [guide, setGuide] = useFirstVisitGuide(BREATHE_GUIDE.key);
   const entries = usePracticeLog();
   const f = flags(useAbout().considerations);
@@ -184,7 +186,7 @@ export default function Breathe() {
           <h2>Pick what you need</h2>
           <p className="rooted__lead">Each one says when to use it and how strong the evidence is.</p>
         </Reveal>
-        <TechRails onOpen={(t) => { setOpen(t); setMins(t.minutes[0] ?? 0); }} notForYou={notForYou} />
+        <TechRails onOpen={(t) => { setOpen(t); setMins(t.minutes[0] ?? 0); }} notForYou={notForYou} hideGated={kid} />
         <Reveal className="sec-block__head nourish__subhead">
           <h2>Your patterns</h2>
           <p className="rooted__lead">Set your own counts for breathing in, holding and breathing out.</p>

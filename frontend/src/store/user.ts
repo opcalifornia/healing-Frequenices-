@@ -237,3 +237,8 @@ const EMPTY = emptyLibrary();
 export function useLibrary(): Library {
   return useUser((s) => (s.activeProfileId && s.libraries[s.activeProfileId]) || EMPTY);
 }
+
+/** True when the active profile is a kids profile. Kids profiles hide supplements, breath holds and fasting. */
+export function useIsKid(): boolean {
+  return useUser((s) => !!s.profiles.find((p) => p.id === s.activeProfileId)?.kids);
+}

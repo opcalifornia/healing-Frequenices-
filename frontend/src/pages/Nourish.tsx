@@ -21,6 +21,7 @@ import { ProgramRail } from "../rooted/ProgramRail";
 import "./Breathe.css";
 import "./Programs.css";
 import { flags, useAbout } from "../store/wellness";
+import { useIsKid } from "../store/user";
 import "../rooted/rooted.css";
 import "./BrainGuide.css";
 import "./Nourish.css";
@@ -90,6 +91,7 @@ export default function Nourish() {
   };
   const f = flags(useAbout().considerations);
 
+  const kid = useIsKid();
   const [group, setGroup] = useState<GroupId>(() => GROUP_OF[location.hash.replace("#", "")] ?? "plan");
 
   // The Market Stall look applies to this section and its pop-ups, then is removed when you leave.
@@ -139,7 +141,7 @@ export default function Nourish() {
         <ProgramRail section="nourish" />
       </section>
 
-      <SecTabs key={group} tabs={GROUPS.find((g) => g.id === group)!.tabs} />
+      <SecTabs key={group} tabs={GROUPS.find((g) => g.id === group)!.tabs.filter((t) => !(kid && t.id === "fasting"))} />
 
       {group === "plan" && (
         <>
@@ -299,7 +301,7 @@ export default function Nourish() {
         </Reveal>
         <Reveal><Link to="/animal-products" className="btn btn--primary">Open the guide</Link></Reveal>
       </section>
-      <section id="fasting" className="sec-block">
+      {!kid && <section id="fasting" className="sec-block">
         <Reveal className="sec-block__head">
           <span className="rooted__eyebrow">Fasting & timing</span>
           <h2>When you eat, and how to break a fast</h2>
@@ -315,7 +317,7 @@ export default function Nourish() {
             <ul>{FASTING.noGo.map((p) => <li key={p}>{p}</li>)}</ul>
           </Reveal>
         </div>
-      </section>
+      </section>}
       <section id="myths" className="sec-block">
         <Reveal className="sec-block__head">
           <span className="rooted__eyebrow">Myths</span>

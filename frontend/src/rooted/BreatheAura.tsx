@@ -71,11 +71,11 @@ const RAILS: Array<{ title: string; sub: string; ids: string[] }> = [
 const hueTwo = (h: number) => (h + 55) % 360;
 
 /** Rows of large aura cards, one colour per technique. */
-export function TechRails({ onOpen, notForYou }: { onOpen(t: Technique): void; notForYou(t: Technique): boolean }) {
+export function TechRails({ onOpen, notForYou, hideGated = false }: { onOpen(t: Technique): void; notForYou(t: Technique): boolean; hideGated?: boolean }) {
   return (
     <div className="bx-rails">
       {RAILS.map((r) => {
-        const ts = r.ids.map((id) => TECHNIQUES.find((t) => t.id === id)).filter((t): t is Technique => !!t);
+        const ts = r.ids.map((id) => TECHNIQUES.find((t) => t.id === id)).filter((t): t is Technique => !!t && !(hideGated && (t.gated || t.cycle.some((p) => p.kind === "hold" || p.kind === "rest"))));
         if (!ts.length) return null;
         return (
           <section key={r.title} aria-label={r.title}>
