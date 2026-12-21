@@ -37,3 +37,28 @@ describe("pick up where you left off", () => {
     expect(out).toHaveLength(4);
   });
 });
+
+import { ROUTINES } from "../rooted/moveContent";
+import { ROUTINE_MUSCLES } from "../rooted/MuscleMap";
+import { COMBOS } from "../rooted/comboContent";
+import { safeRoutine } from "../rooted/programs";
+
+describe("move and combo content", () => {
+  it("has a muscle map for every routine, so the What it works tab can't crash", () => {
+    expect(ROUTINES.length).toBeGreaterThanOrEqual(16);
+    for (const r of ROUTINES) expect(ROUTINE_MUSCLES[r.id]?.muscles.length, r.id).toBeGreaterThan(0);
+  });
+  it("keeps seated people on seated routines", () => {
+    const seated = { seated: true } as Parameters<typeof safeRoutine>[1];
+    expect(safeRoutine("chair", seated)).toBe("chair");
+    expect(safeRoutine("desk", seated)).toBe("desk");
+    expect(safeRoutine("yoga", seated)).toBe("desk");
+  });
+  it("has more combos, with unique ids and no forbidden wording", () => {
+    expect(COMBOS.length).toBeGreaterThanOrEqual(13);
+    expect(new Set(COMBOS.map((c) => c.id)).size).toBe(COMBOS.length);
+    const text = JSON.stringify([COMBOS, ROUTINES]).toLowerCase();
+    for (const bad of ["cures", "heals", "detox", "miracle"]) expect(text, bad).not.toContain(bad);
+    expect(JSON.stringify([COMBOS.map((c) => [c.name, c.tagline, c.why]), ROUTINES.map((r) => [r.name, r.when])]).toLowerCase()).not.toMatch(/\bcalm\b/);
+  });
+});

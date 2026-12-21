@@ -36,7 +36,8 @@ const WEEK_GOAL = 150;
 function WhatItWorks() {
   const [id, setId] = useState("yoga");
   const r = ROUTINES.find((x) => x.id === id)!;
-  const m = ROUTINE_MUSCLES[id];
+  // A routine without a muscle list shows an empty map instead of crashing.
+  const m = ROUTINE_MUSCLES[id] ?? { muscles: [], goodFor: [] };
   return (
     <div className="r-card works">
       <MuscleMap muscles={m.muscles} />
@@ -133,7 +134,7 @@ export default function MovePage() {
         <Reveal className="sec-block__head">
           <span className="rooted__eyebrow">Routines</span>
           <h2>Press play and follow along</h2>
-          {f.seated && <p className="for-you"><span><strong>Based on your profile:</strong> Desk reset is fully seated. In other routines, use the easier option shown on each move.</span></p>}
+          {f.seated && <p className="for-you"><span><strong>Based on your profile:</strong> Desk reset and Chair stretch are fully seated. In other routines, use the easier option shown on each move.</span></p>}
           <p className="rooted__lead">The figure shows each move, a chime tells you when to switch, and you can pause or skip any time.</p>
         </Reveal>
         <div className="pantry__cats move__kinds" role="group" aria-label="Filter routines">
