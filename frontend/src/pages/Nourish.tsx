@@ -11,6 +11,7 @@ import { Recipes, RecipeDetail } from "../rooted/Recipes";
 import { ALL_RECIPES } from "../rooted/allRecipes";
 import { NourishGuide, useFirstVisitGuide } from "../rooted/NourishGuide";
 import { MealPlanner } from "../rooted/MealPlanner";
+import { MealCheck } from "../rooted/MealCheck";
 import { FoodLogToday } from "../rooted/FoodLog";
 import { Kitchen } from "../rooted/Kitchen";
 import { Tonight } from "../rooted/Tonight";
@@ -30,7 +31,7 @@ import "./Stall.css";
 type GroupId = "plan" | "cook" | "world" | "shop" | "learn";
 const GROUPS: Array<{ id: GroupId; label: string; tabs: Array<{ id: string; label: string }> }> = [
   { id: "plan", label: "Plan", tabs: [{ id: "today", label: "Today" }, { id: "water", label: "Water" }, { id: "planner", label: "Meal planner" }, { id: "kitchen", label: "My kitchen" }] },
-  { id: "cook", label: "Cook", tabs: [{ id: "recipes", label: "Recipes" }] },
+  { id: "cook", label: "Cook", tabs: [{ id: "recipes", label: "Recipes" }, { id: "mealcheck", label: "Meal check" }] },
   { id: "world", label: "World", tabs: [{ id: "world", label: "World kitchen" }] },
   { id: "shop", label: "Shop", tabs: [{ id: "pantry", label: "Pantry & list" }, { id: "scan", label: "Scanner" }] },
   { id: "learn", label: "Learn", tabs: [{ id: "science", label: "The science" }, { id: "gut", label: "Inside your gut" }, { id: "sugar", label: "Blood sugar" }, { id: "plate", label: "Your plate" }, { id: "nutrients", label: "Vitamins & minerals" }, { id: "animals", label: "Animal products" }, { id: "fasting", label: "Fasting" }, { id: "myths", label: "Myths" }] },
@@ -201,6 +202,16 @@ export default function Nourish() {
           </p>
         </Reveal>
         <Recipes />
+      </section>
+      <section id="mealcheck" className="sec-block">
+        <Reveal className="sec-block__head">
+          <span className="rooted__eyebrow">Meal check</span>
+          <h2>Know what's in a meal you love</h2>
+          <p className="rooted__lead">
+            Type a meal and its ingredients. See what each one brings, how the meal relates to your goals and age, and what the research says about blood type and food. Every statement is rated and sourced.
+          </p>
+        </Reveal>
+        <MealCheck />
       </section>
         </>
       )}

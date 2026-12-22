@@ -1,0 +1,28 @@
+/* Meal check. Classes start with mc. */
+.mc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 820px; }
+.mc__card { padding: clamp(18px, 3vw, 26px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+.mc__card h3 { font-size: 1.3rem; letter-spacing: -0.02em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mc__card h4 { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.mc__label { font-weight: 800; font-size: 0.9rem; margin-top: 6px; }
+.mc__hint, .mc__fine { color: var(--r-text-3, rgba(240, 232, 214, 0.62)); font-size: 0.88rem; line-height: 1.5; }
+.mc__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc__input { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid currentColor; border-color: rgba(128, 128, 128, 0.45); color: inherit; font: inherit; resize: vertical; }
+.mc__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.mc__actions .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.mc__saved ul { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.mc__saved li { display: inline-flex; align-items: center; gap: 2px; }
+.mc__results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; scroll-margin-top: 120px; }
+.mc__ings { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.mc__ings li { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: rgba(128, 128, 128, 0.12); }
+.mc__ings small { color: var(--r-text-3, rgba(240, 232, 214, 0.62)); font-size: 0.8rem; }
+.mc__brings { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.mc__brings span { padding: 3px 10px; border-radius: 999px; background: rgba(120, 200, 150, 0.2); font-size: 0.8rem; font-weight: 600; }
+.mc__group { padding: 12px 14px; border-radius: 14px; display: grid; gap: 8px; }
+.mc__group--helps { background: rgba(120, 200, 150, 0.14); border-left: 4px solid #6fbf8f; }
+.mc__group--watch { background: rgba(230, 170, 90, 0.14); border-left: 4px solid #e0a35a; }
+.mc__group ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.mc__group p { line-height: 1.55; margin-bottom: 2px; }
+.mc__age { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.mc__age li { display: flex; gap: 8px; align-items: flex-start; }
+.mc__blood p { line-height: 1.55; }
+.mc__src { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 0.85rem; }
