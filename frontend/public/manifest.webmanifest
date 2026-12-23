@@ -18,6 +18,13 @@
   ],
   "shortcuts": [
     {
+      "name": "Quick log",
+      "short_name": "Quick log",
+      "description": "Record mood, energy, sleep and water in a few taps",
+      "url": "/#/quick",
+      "icons": [{ "src": "/icons/rooted-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
       "name": "1-minute settle-in",
       "short_name": "Settle in",
       "description": "A one-minute breathing break",

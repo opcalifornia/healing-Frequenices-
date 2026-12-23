@@ -9,10 +9,13 @@ import { TodayExtras } from "../rooted/TodayExtras";
 import { useWater, useWaterGoal, todayKey } from "../store/nourish";
 import { useAbout } from "../store/wellness";
 import { usePracticeLog } from "../store/practice";
-import { GOAL_SHORT, pickFor, sectionRank, slotFor, SLOT_LABEL, type Picked } from "../rooted/plan";
+import { GOAL_SHORT, pickFor, planNote, sectionRank, skipCounts, slotFor, SLOT_LABEL, type Picked, type PlanContext } from "../rooted/plan";
+import { DailyCheckin } from "../rooted/DailyCheckin";
+import { useCheckin, useHealthDays, useShownDays, useSwappedToday, useSwaps, useTodayCheck } from "../store/checkin";
+import { useTodayMood } from "../store/support";
+import { pushWidget } from "../rooted/healthNative";
 import { Footer } from "../components/Footer";
 import { Icon } from "../components/Icon";
-import { MoodCheck } from "../rooted/Crisis";
 import { PROGRAMS } from "../rooted/programs";
 import { nextDay, useEnrollments } from "../store/programs";
 import { useCrisis } from "../store/support";
@@ -49,7 +52,25 @@ export default function Hub() {
   const programPick = active && activeNext && !activeNext.doneToday
     ? [{ id: `program-${active.id}`, title: `${active.title}: day ${activeNext.index + 1}`, body: active.days[activeNext.index].title, to: `/program/${active.id}`, minutes: 5, icon: "sparkle" as const, slots: [], serves: {}, reason: undefined } as Picked]
     : [];
-  const picks = [...programPick, ...pickFor(about, slot, 3)].slice(0, 3);
+  // The plan bends to how today is going and to what keeps being passed over.
+  const mood = useTodayMood();
+  const check = useTodayCheck();
+  const healthToday = useHealthDays()[todayKey()];
+  const shown = useShownDays();
+  const swaps = useSwaps();
+  const swapped = useSwappedToday();
+  const swap = useCheckin((s) => s.swap);
+  const markShown = useCheckin((s) => s.markShown);
+  const doneByDay: Record<string, string[]> = {};
+  for (const e of entries) (doneByDay[e.day] ??= []).push(e.kind);
+  const ctx: PlanContext = { mood, energy: check.energy, sleep: check.sleep, sleepHours: check.sleepHours ?? healthToday?.sleepHours, skips: skipCounts(shown, doneByDay, swaps, todayKey()) };
+  const note = planNote(ctx);
+  const picks = [...programPick, ...pickFor(about, slot, 3, new Set(swapped), ctx)].slice(0, 3);
+  const pickIds = picks.map((p) => p.id).join(",");
+  useEffect(() => { if (pickIds) markShown(pickIds.split(",")); }, [pickIds, markShown]);
+  const checkedIn = mood !== undefined || check.energy !== undefined || check.sleep !== undefined;
+  const nextTitle = picks.find((t) => !(t.doneKind && doneToday.has(t.doneKind)))?.title ?? "";
+  useEffect(() => { pushWidget({ day: todayKey(), checkedIn, waterMl: water, waterGoalMl: goal, next: nextTitle, done: doneToday.size }); }, [checkedIn, water, goal, nextTitle, doneToday.size]);
   const needsSetup = !about.onboarded && !about.skipped && !about.firstWin;
   const brandNew = needsSetup && entries.length === 0;
   const goalText = about.goals.map((g) => GOAL_SHORT[g]);
@@ -111,11 +132,13 @@ export default function Hub() {
                 <Link to="/about-you" className="hub__edit">Edit goals</Link>
               </span>
             </div>
+            {note && <p className="hub__note">{note}</p>}
             <div className="hub__today" role="list" aria-label="Your plan">
               {picks.map((t, i) => {
                 const done = (t.doneKind && doneToday.has(t.doneKind)) || (t.id === "water" && water >= goal);
                 return (
                   <motion.div key={t.id} role="listitem" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + i * 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+                    <div className="today-wrap">
                     <Link to={t.to} className={`today-card ${done ? "is-done" : ""}`}>
                       <span className="today-card__icon">{done ? <Icon name="check" size={20} /> : <Icon name={t.icon} size={20} />}</span>
                       <span className="today-card__eyebrow">{t.minutes ? `${t.minutes} min` : "No timer"}{t.reason ? ` · ${GOAL_SHORT[t.reason]}` : ""}</span>
@@ -123,6 +146,8 @@ export default function Hub() {
                       <span className="today-card__body">{t.id === "water" ? `${(water / 1000).toFixed(1)} of ${(goal / 1000).toFixed(1)} L so far. ` : ""}{t.body}</span>
                       {t.id === "water" && <span className="today-card__bar"><i style={{ width: `${Math.min(1, water / goal) * 100}%` }} /></span>}
                     </Link>
+                    {!done && !t.id.startsWith("program-") && <button className="today-swap" onClick={() => swap(t.id)} aria-label={`Swap ${t.title} for something else`}>Swap</button>}
+                    </div>
                   </motion.div>
                 );
               })}
@@ -130,9 +155,9 @@ export default function Hub() {
           </div>
         )}
       </header>
+      {!needsSetup && <div className="hub__mood"><DailyCheckin /></div>}
       <TodayExtras hideRituals={kid} />
 
-      {!needsSetup && <div className="hub__mood"><MoodCheck /></div>}
       <section className="hub__cal hub__scan" aria-label="Scan a product">
       <Link to="/scan?camera=1" className="hub-cal hub-cal--scan">
         <span className="hub-cal__icon"><Icon name="barcode" size={22} /></span>

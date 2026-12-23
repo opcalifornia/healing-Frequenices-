@@ -61,12 +61,63 @@ export interface Picked extends PlanItem {
   reason?: GoalId;
 }
 
+/** How the person is today and what they've been skipping, so the plan can bend to it. All optional. */
+export interface PlanContext {
+  mood?: number;
+  energy?: number;
+  /** How last night's sleep felt, 1 to 5. */
+  sleep?: number;
+  sleepHours?: number;
+  /** Item id -> how many recent days it was offered and passed over (or swapped away). */
+  skips?: Record<string, number>;
+}
+
+/** Things that ask a lot of a tired body. Left out on low days. */
+const DEMANDING = new Set(["power", "c-morning", "focus-session"]);
+/** Small, kind things that are still worth doing on a hard day. */
+const GENTLE: Record<string, number> = { light: 1.5, water: 1, walk: 1.5, sigh: 1, calm: 1, "c-sos": 1, dim: 1.5, pmr: 1.5, bedstretch: 1.5, winddown: 1.5, wake: 0.5, "478": 1 };
+const KIND: Record<string, number> = { "c-sos": 8, walk: 1.5, gratitude: 1.5, sigh: 1, calm: 1, light: 1 };
+
+export const lowRest = (c: PlanContext = {}) => (c.sleep !== undefined && c.sleep <= 2) || (c.sleepHours !== undefined && c.sleepHours < 6) || (c.energy !== undefined && c.energy <= 2);
+export const lowMood = (c: PlanContext = {}) => c.mood !== undefined && c.mood <= 2;
+
+/** One plain line saying why today's list looks the way it does, or nothing when it's an ordinary day. */
+export function planNote(c: PlanContext = {}): string | null {
+  if (lowMood(c)) return "Kind things first today.";
+  if ((c.sleep !== undefined && c.sleep <= 2) || (c.sleepHours !== undefined && c.sleepHours < 6)) return "A gentler list today, after a short night.";
+  if (c.energy !== undefined && c.energy <= 2) return "A lighter list today, since your energy is low.";
+  if ((c.energy ?? 0) >= 4 && (c.sleep ?? 4) >= 4) return "You're well rested. A good day to do a little more.";
+  return null;
+}
+
+/**
+ * How many recent days each item was offered and not done. A day it was done resets the count, so one good day
+ * forgives the misses. Only items the app can see being done are counted. Swapping an item away counts double.
+ */
+export function skipCounts(shown: Record<string, string[]>, doneByDay: Record<string, Set<string> | string[]>, swaps: Record<string, number> = {}, today?: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  const kindOf = new Map(ITEMS.filter((i) => i.doneKind).map((i) => [i.id, i.doneKind!]));
+  for (const day of Object.keys(shown).sort().slice(-14)) {
+    if (day === today) continue;
+    const done = new Set(doneByDay[day] ?? []);
+    for (const id of shown[day]) {
+      const kind = kindOf.get(id);
+      if (!kind) continue;
+      out[id] = done.has(kind) ? 0 : (out[id] ?? 0) + 1;
+    }
+  }
+  for (const [id, n] of Object.entries(swaps)) out[id] = (out[id] ?? 0) + n * 2;
+  return out;
+}
+
 /** Pick up to `n` items for a slot, best match first, within the daily time budget. */
-export function pickFor(about: AboutYou, slot: Slot, n = 3, avoid: Set<string> = new Set()): Picked[] {
+export function pickFor(about: AboutYou, slot: Slot, n = 3, avoid: Set<string> = new Set(), ctx: PlanContext = {}): Picked[] {
   const f = flags(about.considerations);
   const goals = about.goals.length ? about.goals : (["stress", "sleep", "move"] as GoalId[]);
   const budget = about.minutes * 2; // across the day, generous: a few minutes each part of the day
-  const scored = ITEMS.filter((i) => i.slots.includes(slot) && !avoid.has(i.id) && !i.excludeIf?.(f) && (i.minTime ?? 0) <= about.minutes)
+  const tired = lowRest(ctx);
+  const low = lowMood(ctx);
+  const scored = ITEMS.filter((i) => i.slots.includes(slot) && !avoid.has(i.id) && !i.excludeIf?.(f) && (i.minTime ?? 0) <= about.minutes && !((tired || low) && DEMANDING.has(i.id)))
     .map((i) => {
       let best: GoalId | undefined;
       let score = 0;
@@ -76,6 +127,10 @@ export function pickFor(about: AboutYou, slot: Slot, n = 3, avoid: Set<string> =
         if (v > 0 && (!best || (i.serves[g] ?? 0) > (i.serves[best] ?? 0))) best = g;
       });
       if (about.activity === "low" && i.minutes > 8 && i.icon === "replay") score -= 1;
+      if (tired) score += (GENTLE[i.id] ?? 0) - (i.minutes > 8 ? 1.5 : 0);
+      if (low) score += KIND[i.id] ?? 0;
+      // Things passed over again and again sink, but never vanish: tastes change.
+      if (score > 0) score = Math.max(0.1, score - Math.min(3, (ctx.skips?.[i.id] ?? 0) * 0.6));
       return { ...i, reason: best, score };
     })
     .filter((i) => i.score > 0)

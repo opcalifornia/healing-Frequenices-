@@ -63,7 +63,7 @@ describe("feature catalog", () => {
     const pageFor: Record<string, string> = {
       "/breathe": "Breathe", "/nourish": "Nourish", "/move": "Move", "/places": "Places", "/earth": "Earth",
       "/calendar": "Calendar", "/light": "Light", "/garden": "Garden", "/spirit": "Spirit", "/support": "Support",
-      "/program/relax-7": "Program", "/learn/mind": "MindGuide",
+      "/program/relax-7": "Program", "/learn/mind": "MindGuide", "/quick": "Quick", "/insights": "Insights", "/health": "HealthData",
     };
     for (const f of FEATURES) {
       const [path, hash] = f.to.split("#");

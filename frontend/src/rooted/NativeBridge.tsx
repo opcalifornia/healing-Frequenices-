@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useEvents } from "../store/calendar";
 import { isNative, onNotificationTap, scheduleEventNotifications } from "./native";
+import { onOpenPath } from "./healthNative";
 
 /**
  * Mount once inside the router. In the native app it keeps local notifications
@@ -19,6 +20,8 @@ export function NativeBridge(): null {
   }, [events]);
 
   useEffect(() => onNotificationTap((to) => navigate(to)), [navigate]);
+  // A tap on the Home Screen widget (rooted://quick) opens that screen.
+  useEffect(() => onOpenPath((to) => navigate(to)), [navigate]);
 
   return null;
 }
