@@ -43,3 +43,26 @@ export function whatICanCook(have: Iterable<string>, recipes: Recipe[] = ALL_REC
 
 /** Recipes you could cook now, or with at most `allow` missing items. */
 export const nearlyReady = (have: Iterable<string>, allow = 1, recipes: Recipe[] = ALL_RECIPES) => whatICanCook(have, recipes).filter((s) => s.missing.length <= allow);
+
+export interface UseUp extends RecipeStatus {
+  /** The "use soon" foods this recipe would use. */
+  uses: string[];
+}
+
+/**
+ * Recipes that use the foods someone wants to finish, best first: the ones that use the most of them, then the
+ * ones needing the fewest extra items, then the quicker one.
+ */
+export function useItUp(have: Iterable<string>, soon: Iterable<string>, recipes: Recipe[] = ALL_RECIPES): UseUp[] {
+  const want = new Set(soon);
+  if (!want.size) return [];
+  const owned = new Set([...have, ...want]);
+  return recipes
+    .map((r) => {
+      const st = statusFor(r, owned);
+      const ids = new Set(r.ingredients.map((i) => toListItem(i).id));
+      return { ...st, uses: [...want].filter((id) => ids.has(id)) };
+    })
+    .filter((x) => x.uses.length > 0)
+    .sort((a, b) => b.uses.length - a.uses.length || a.missing.length - b.missing.length || a.recipe.minutes - b.recipe.minutes);
+}

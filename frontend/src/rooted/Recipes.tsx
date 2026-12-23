@@ -1,4 +1,6 @@
 import { ALL_RECIPES } from "./allRecipes";
+import { RecipeImport } from "./RecipeImport";
+import { useMyRecipes, useMyRecipeStore } from "../store/myRecipes";
 import { scaleAmount, scaledServes, SERVING_FACTORS } from "./scale";
 import { useId, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -17,7 +19,7 @@ import { statusFor } from "./kitchen";
 
 import { Icon } from "../components/Icon";
 
-type Filter = "all" | "mine" | "saved" | "ready" | Extract<RecipeTag, "quick" | "fiber" | "protein" | "omega-3" | "gut">;
+type Filter = "all" | "mine" | "saved" | "ready" | "own" | Extract<RecipeTag, "quick" | "fiber" | "protein" | "omega-3" | "gut">;
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: "all", label: "All" },
   { id: "quick", label: "Quick" },
@@ -104,12 +106,16 @@ export function Recipes() {
   const goalIds = useMemo(() => new Set(forGoals(RECIPES, goals).map((r) => r.id)), [goals]);
   const hasGoalFilter = goalIds.size > 0 && goalIds.size < RECIPES.length;
   const savedIds = useSavedRecipes();
-  const readyList = useMemo(() => ALL_RECIPES.map((r) => statusFor(r, have)).filter((x) => x.missing.length <= 2).sort((a, b) => a.missing.length - b.missing.length).map((x) => x.recipe), [have]);
-  const shown = useMemo(() => (filter === "ready" ? readyList : filter === "all" ? RECIPES : filter === "saved" ? RECIPES.filter((r) => savedIds.includes(r.id)) : filter === "mine" ? RECIPES.filter((r) => goalIds.has(r.id)) : RECIPES.filter((r) => r.tags.includes(filter))), [filter, goalIds, savedIds, readyList]);
+  const own = useMyRecipes();
+  const [adding, setAdding] = useState(false);
+  const readyList = useMemo(() => [...own, ...ALL_RECIPES].map((r) => statusFor(r, have)).filter((x) => x.missing.length <= 2).sort((a, b) => a.missing.length - b.missing.length).map((x) => x.recipe), [have, own]);
+  const shown = useMemo(() => (filter === "ready" ? readyList : filter === "own" ? own : filter === "all" ? [...own, ...RECIPES] : filter === "saved" ? [...own, ...RECIPES].filter((r) => savedIds.includes(r.id)) : filter === "mine" ? RECIPES.filter((r) => goalIds.has(r.id)) : RECIPES.filter((r) => r.tags.includes(filter))), [filter, goalIds, savedIds, readyList, own]);
 
   return (
     <>
+      <p className="recipes__add"><button className="btn btn--secondary btn--small" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> Add your own recipe</button></p>
       <div className="recipes__chips" role="group" aria-label="Filter recipes">
+        {own.length > 0 && <button className={`chip ${filter === "own" ? "is-on" : ""}`} aria-pressed={filter === "own"} onClick={() => setFilter("own")}>My recipes ({own.length})</button>}
         {savedIds.length > 0 && <button className={`chip ${filter === "saved" ? "is-on" : ""}`} aria-pressed={filter === "saved"} onClick={() => setFilter("saved")}>♥ Saved</button>}
         {have.length > 0 && <button className={`chip ${filter === "ready" ? "is-on" : ""}`} aria-pressed={filter === "ready"} onClick={() => setFilter("ready")}>Cook now ({readyList.length})</button>}
         {hasGoalFilter && <button className={`chip ${filter === "mine" ? "is-on" : ""}`} aria-pressed={filter === "mine"} onClick={() => setFilter("mine")}>For my goals</button>}
@@ -142,13 +148,17 @@ export function Recipes() {
       </motion.ul>
 
       <Sheet open={!!open} onClose={() => setOpen(null)} label={open?.title ?? "Recipe"}>
-        {open && <RecipeDetail r={open} />}
+        {open && <RecipeDetail r={open} onRemoved={() => setOpen(null)} />}
+      </Sheet>
+      <Sheet open={adding} onClose={() => setAdding(false)} label="Add your own recipe">
+        {adding && <RecipeImport onSaved={(r) => { setAdding(false); setFilter("own"); setOpen(r); }} />}
       </Sheet>
     </>
   );
 }
 
-export function RecipeDetail({ r }: { r: Recipe }) {
+export function RecipeDetail({ r, onRemoved }: { r: Recipe; onRemoved?: () => void }) {
+  const removeOwn = useMyRecipeStore((x) => x.remove);
   const list = useShoppingList();
   const addItems = useNourish((s) => s.addItems);
   const removeDish = useNourish((s) => s.removeDish);
@@ -213,6 +223,12 @@ export function RecipeDetail({ r }: { r: Recipe }) {
           <p className="for-you"><span><strong>Based on your profile:</strong> burdock as a vegetable side is usually fine, but check with your clinician if you take diabetes or blood-pressure medicine.</span></p>
         )}
 
+        {r.custom && (
+          <p className="rdetail__own">
+            This is your own recipe{r.sourceUrl ? <>, from <a href={r.sourceUrl} target="_blank" rel="noreferrer">{(() => { try { return new URL(r.sourceUrl).hostname.replace(/^www\./, ""); } catch { return "its source"; } })()}</a></> : ""}. Rooted hasn't reviewed it, so it has no evidence rating and isn't checked for allergens.
+            <button onClick={() => { if (confirm(`Delete "${r.title}" from your recipes?`)) { removeOwn(r.id); onRemoved?.(); } }}>Delete this recipe</button>
+          </p>
+        )}
         <section>
           {r.note && <p className="rdetail__note"><strong>About this version:</strong> {r.note}</p>}
           <h3>Ingredients</h3>
@@ -240,11 +256,13 @@ export function RecipeDetail({ r }: { r: Recipe }) {
           <ol className="rdetail__steps">{r.steps.map((s) => <li key={s}>{s}</li>)}</ol>
         </section>
 
-        <section className="rdetail__why">
+{!r.custom && (
+                <section className="rdetail__why">
           <h3>Why it's good <Evidence s={r.why.evidence} /></h3>
           <p>{r.why.text}</p>
           <ul className="pdetail__sources">{r.why.sources.map((s) => <li key={s.text}><SourceLink s={s} /></li>)}</ul>
         </section>
+        )}
 
         {(r.allergens.length > 0 || r.cautions.length > 0) && (
           <section className="pdetail__caution">

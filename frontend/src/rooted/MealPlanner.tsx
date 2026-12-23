@@ -5,6 +5,7 @@ import { ScheduleButton } from "./CalendarUI";
 import { ALLERGEN_LABEL, TAG_LABEL, dishListItems, hasVitaminKFlag, type Allergen, type Recipe, type RecipeTag } from "./recipes";
 import { RecipeDetail, RecipePlate } from "./Recipes";
 import { ALL_RECIPES } from "./allRecipes";
+import { useMyRecipes } from "../store/myRecipes";
 import { dishVars } from "./dishColor";
 import { fitsSlot, forGoals, keyOf, plannedRecipes, recipeById, suggestFill, suitable, weekDays, weekPlate, weekStart, type Diet } from "./mealPlan";
 import { SLOTS, SLOT_LABEL, useMealPlan, useMyPlan, type MealEntry, type Slot } from "../store/mealPlan";
@@ -68,7 +69,9 @@ export function MealPlanner() {
   const keys = useMemo(() => days.map(keyOf), [days]);
   const today = keyOf(new Date());
   const thisWeek = keyOf(weekStart(new Date())) === keyOf(start);
-  const pool = useMemo(() => suitable(diet), [diet]);
+  const own = useMyRecipes();
+  // Your own recipes are always offered: Rooted can't tell what is in them, so diet filters don't hide them.
+  const pool = useMemo(() => [...own, ...suitable(diet)], [diet, own]);
   const planned = useMemo(() => plannedRecipes(plan, keys), [plan, keys]);
   const mealCount = useMemo(() => keys.reduce((n, k) => n + SLOTS.filter((s) => plan[k]?.[s]).length, 0), [plan, keys]);
   const plate = weekPlate(planned);
@@ -138,7 +141,7 @@ export function MealPlanner() {
 
   const slotNow = picker?.slot;
   const choices = pool.filter((r) => (filter === "all" || (filter === "mine" ? goalRecipes.has(r.id) : r.tags.includes(filter))) && (!query.trim() || r.title.toLowerCase().includes(query.trim().toLowerCase()) || r.blurb.toLowerCase().includes(query.trim().toLowerCase()))).sort((a, b) => (slotNow ? Number(fitsSlot(b, slotNow)) - Number(fitsSlot(a, slotNow)) : 0));
-  const hidden = ALL_RECIPES.length - pool.length;
+  const hidden = ALL_RECIPES.length + own.length - pool.length;
   const current = picker ? plan[picker.day]?.[picker.slot] : undefined;
 
   return (

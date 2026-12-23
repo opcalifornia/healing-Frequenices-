@@ -38,6 +38,9 @@ interface NourishState {
   /** Ingredient ids (same ids as the shopping list) the person has at home, per profile. */
   kitchen: Record<string, string[]>;
   toggleKitchen(id: string): void;
+  /** Foods to finish first, per profile. */
+  useSoon?: Record<string, string[]>;
+  toggleUseSoon(id: string): void;
   setKitchen(ids: string[]): void;
   addItem(item: NewItem): void;
   addItems(items: NewItem[]): void;
@@ -67,6 +70,11 @@ export const useNourish = create<NourishState>()(
         water: {},
         goals: {},
         kitchen: {},
+        toggleUseSoon(id) {
+          const p = pid();
+          const mine = get().useSoon?.[p] ?? [];
+          set({ useSoon: { ...(get().useSoon ?? {}), [p]: mine.includes(id) ? mine.filter((x) => x !== id) : [...mine, id] } });
+        },
         toggleKitchen(id) {
           const p = pid();
           const mine = get().kitchen?.[p] ?? [];
@@ -141,6 +149,11 @@ export function useShoppingList(): ListItem[] {
   return useNourish((s) => s.lists[p] ?? EMPTY);
 }
 const NO_IDS: string[] = [];
+const NO_SOON: string[] = [];
+export function useUseSoon(): string[] {
+  const p = useP();
+  return useNourish((s) => s.useSoon?.[p]) ?? NO_SOON;
+}
 export function useKitchen(): string[] {
   const p = useP();
   return useNourish((s) => s.kitchen?.[p] ?? NO_IDS);

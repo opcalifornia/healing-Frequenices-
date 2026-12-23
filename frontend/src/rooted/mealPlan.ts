@@ -1,5 +1,6 @@
 import { itemsToAdd, type Allergen, type Recipe } from "./recipes";
 import { ALL_RECIPES } from "./allRecipes";
+import { myRecipesNow } from "../store/myRecipes";
 import type { GoalId } from "../store/wellness";
 import { SLOTS, type DayPlan, type Slot } from "../store/mealPlan";
 
@@ -19,7 +20,8 @@ export function weekDays(start: Date): Date[] {
 }
 
 const BY_ID = new Map(ALL_RECIPES.map((r) => [r.id, r]));
-export const recipeById = (id: string | undefined): Recipe | undefined => (id ? BY_ID.get(id) : undefined);
+/** A built-in recipe, or one the person added themselves. */
+export const recipeById = (id: string | undefined): Recipe | undefined => (id ? BY_ID.get(id) ?? myRecipesNow().find((r) => r.id === id) : undefined);
 
 export interface Diet {
   vegetarian?: boolean;

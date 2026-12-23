@@ -74,6 +74,12 @@ export interface IngredientCheck {
   /** Nutrients it is rich in per 100 g, as a share of the Daily Value. */
   brings: Bring[];
   traits: Trait[];
+  /** Weight of this ingredient in the meal, when the person gave an amount. */
+  grams?: number;
+  approx?: boolean;
+  /** Share of the Daily Value in the amount given (not per 100 g). */
+  forAmount?: Bring[];
+  per100?: { protein: number; fiber: number };
 }
 
 const LABEL: Record<string, string> = {
@@ -108,14 +114,95 @@ export function traitsOf(text: string, f?: Food): Trait[] {
   return [...out];
 }
 
-export function checkIngredient(text: string, f?: Food): IngredientCheck {
-  return { text: text.trim(), match: f?.name, brings: f ? bringsOf(f) : [], traits: traitsOf(text, f) };
+/* ---------------- Amounts ---------------- */
+
+const GRAMS: Record<string, number> = { g: 1, gram: 1, grams: 1, kg: 1000, oz: 28.35, ounce: 28.35, ounces: 28.35, lb: 453.6, lbs: 453.6, pound: 453.6, pounds: 453.6, ml: 1, l: 1000 };
+/** Typical weights for foods people count instead of weigh (USDA standard portions, rounded). */
+const EACH: Array<[RegExp, number]> = [
+  [/\beggs?\b/, 50], [/\bbananas?\b/, 118], [/\bapples?\b/, 182], [/\boranges?\b/, 131], [/\bavocados?\b/, 150], [/\btomato(?:es)?\b/, 123],
+  [/\bsweet potato(?:es)?\b/, 130], [/\bpotato(?:es)?\b/, 173], [/\bcarrots?\b/, 61], [/\bonions?\b/, 110], [/\bslices? (?:of )?(?:bread|toast)\b|\b(?:bread|toast) slices?\b/, 30],
+  [/\btortillas?\b/, 30], [/\bcloves? (?:of )?garlic\b|\bgarlic cloves?\b/, 3], [/\blemons?\b/, 58], [/\bbell peppers?\b|\bpeppers?\b/, 119],
+];
+const FRACTION: Record<string, number> = { "¼": 0.25, "½": 0.5, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3 };
+const numberOf = (s: string): number => {
+  const t = s.trim();
+  if (FRACTION[t]) return FRACTION[t];
+  const mixed = /^(\d+)\s+(\d+)\/(\d+)$/.exec(t);
+  if (mixed) return +mixed[1] + +mixed[2] / +mixed[3];
+  const frac = /^(\d+)\/(\d+)$/.exec(t);
+  if (frac) return +frac[1] / +frac[2];
+  return Number(t.replace(",", "."));
+};
+
+export interface Amount {
+  /** The food without the amount, for matching. */
+  food: string;
+  grams?: number;
+  /** True when the weight is a typical size for a counted food, not something the person weighed. */
+  approx?: boolean;
+}
+
+/**
+ * "150 g chicken breast" -> 150 g. "2 eggs" -> about 100 g. Cups and spoons are left without a weight, because a
+ * cup of spinach and a cup of rice weigh very different amounts.
+ */
+export function parseAmount(text: string): Amount {
+  const t = text.trim();
+  const m = /^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|[¼½¾⅓⅔])\s*([a-zA-Z]+\.?)?\s+(?:of\s+)?(.+)$/.exec(t);
+  if (!m) return { food: t };
+  const n = numberOf(m[1]);
+  const unit = (m[2] ?? "").toLowerCase().replace(/\.$/, "");
+  if (!Number.isFinite(n) || n <= 0) return { food: t };
+  if (unit && GRAMS[unit]) return { food: m[3].trim(), grams: Math.round(n * GRAMS[unit]) };
+  if (unit && /^(cups?|c|tbsp|tbsps|tablespoons?|tsp|tsps|teaspoons?|handfuls?|pinch|cans?|bunch)$/.test(unit)) return { food: m[3].trim() };
+  // No unit ("2 eggs"), or the "unit" was really the start of the food's name ("2 large eggs", "1 banana").
+  const food = `${m[2] ?? ""} ${m[3]}`.trim();
+  const each = EACH.find(([re]) => re.test(food.toLowerCase()));
+  return each ? { food, grams: Math.round(n * each[1]), approx: true } : { food };
+}
+
+export function checkIngredient(text: string, f?: Food, grams?: number, approx?: boolean): IngredientCheck {
+  const brings = f ? bringsOf(f) : [];
+  return {
+    text: text.trim(), match: f?.name, brings, traits: traitsOf(text, f), grams, approx,
+    // For the amount given: the same nutrients, scaled from "per 100 g" to what's actually on the plate.
+    forAmount: f && grams ? Object.keys(LABEL).map((key) => ({ key, label: LABEL[key], pct: Math.round((percentDV(key, f.n[key]) ?? 0) * grams / 100) })).filter((b) => b.pct >= 5).sort((a, b) => b.pct - a.pct).slice(0, 5) : undefined,
+    per100: f ? { protein: f.n.protein ?? 0, fiber: f.n.fiber ?? 0 } : undefined,
+  };
+}
+
+export interface MealTotals {
+  /** How many ingredients had both an amount and a match, out of all of them. */
+  counted: number;
+  of: number;
+  grams: number;
+  protein: number;
+  fiber: number;
+  /** Nutrients the whole meal adds up to at least a fifth of a day's worth of. */
+  rich: Bring[];
+}
+
+/** What the whole meal adds up to, counting only ingredients with an amount. Honest about what was left out. */
+export function mealTotals(items: IngredientCheck[], foods: Array<Food | undefined>): MealTotals {
+  const sums: Record<string, number> = {};
+  let grams = 0, protein = 0, fiber = 0, counted = 0;
+  items.forEach((it, i) => {
+    const f = foods[i];
+    if (!f || !it.grams) return;
+    counted++;
+    grams += it.grams;
+    protein += ((f.n.protein ?? 0) * it.grams) / 100;
+    fiber += ((f.n.fiber ?? 0) * it.grams) / 100;
+    for (const key of Object.keys(LABEL)) sums[key] = (sums[key] ?? 0) + ((percentDV(key, f.n[key]) ?? 0) * it.grams) / 100;
+  });
+  const rich = Object.keys(sums).map((key) => ({ key, label: LABEL[key], pct: Math.round(sums[key]) })).filter((b) => b.pct >= 20).sort((a, b) => b.pct - a.pct).slice(0, 8);
+  return { counted, of: items.length, grams: Math.round(grams), protein: Math.round(protein), fiber: Math.round(fiber), rich };
 }
 
 /** "rice, black beans; salsa\navocado" -> ["rice", "black beans", "salsa", "avocado"] */
 export function splitIngredients(input: string): string[] {
   const seen = new Set<string>();
-  return input.split(/[,;\n]+/).map((s) => s.replace(/^\s*[-•*\d.)]+\s*/, "").trim()).filter((s) => s.length > 1 && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 30);
+  return input.split(/[;\n]+|(?<!\d),|,(?!\d)/).map((s) => s.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").trim()).filter((s) => s.length > 1 && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, 30);
 }
 
 /* ---------------- Goal rules ---------------- */

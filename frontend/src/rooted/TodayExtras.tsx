@@ -4,7 +4,7 @@ import { dayKey } from "./ritualLogic";
 import { RITUALS } from "./rituals";
 import { useRitualLog, useRitualPrefs } from "../store/rituals";
 import { useMyPlan } from "../store/mealPlan";
-import { ALL_RECIPES } from "./allRecipes";
+import { recipeById } from "./mealPlan";
 import { useWatched } from "../store/video";
 import { useCatalog } from "../store/catalog";
 import { continueWatching } from "./videoLogic";
@@ -29,7 +29,7 @@ export function TodayExtras({ hideRituals = false }: { hideRituals?: boolean }) 
   const now = new Date();
   const today = dayKey(now);
   const dinnerId = plan[today]?.dinner?.recipeId;
-  const dinner = ALL_RECIPES.find((r) => r.id === dinnerId);
+  const dinner = recipeById(dinnerId);
   const cont = catalog ? continueWatching(catalog, watched)[0] : undefined;
   const items = todayExtras({
     nowMin: now.getHours() * 60 + now.getMinutes(),
