@@ -39,6 +39,9 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const Collection = lazy(() => import("./pages/Collection"));
 const BrainGuide = lazy(() => import("./pages/BrainGuide"));
 const MindGuide = lazy(() => import("./pages/MindGuide"));
+const Quick = lazy(() => import("./pages/Quick"));
+const Insights = lazy(() => import("./pages/Insights"));
+const HealthData = lazy(() => import("./pages/HealthData"));
 const Bedtime = lazy(() => import("./pages/Bedtime"));
 const SleepGuide = lazy(() => import("./pages/SleepGuide"));
 const SafetyGuide = lazy(() => import("./pages/SafetyGuide"));
@@ -197,6 +200,9 @@ export default function App() {
             <Route path="/my-stuff" element={<RequireProfile><MyStuff /></RequireProfile>} />
             <Route path="/title/:id" element={<RequireProfile><TitleDetail /></RequireProfile>} />
             <Route path="/collection/:sectionId/:railId" element={<RequireProfile><Collection /></RequireProfile>} />
+            <Route path="/quick" element={<RequireProfile><Quick /></RequireProfile>} />
+            <Route path="/insights" element={<RequireProfile><Insights /></RequireProfile>} />
+            <Route path="/health" element={<RequireProfile><HealthData /></RequireProfile>} />
             <Route path="/search" element={<RequireProfile><Search /></RequireProfile>} />
             <Route path="/build" element={<RequireProfile><Build /></RequireProfile>} />
             <Route path="*" element={<NotFound />} />

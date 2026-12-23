@@ -66,8 +66,19 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.rooted.health</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>rooted</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Rooted reads your heart rate from your Apple Watch during a breathing session, so you can see how your heart responds. It stays on your devices.</string>
+	<string>Rooted reads your sleep, steps, resting heart rate and heart rate variability to show how your habits and your days line up, and your heart rate from Apple Watch during a breathing session. It stays on your devices.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Rooted starts a breathing workout on your Apple Watch to measure heart rate during a session. Nothing is saved to Health unless you choose to.</string>
 </dict>
