@@ -61,6 +61,9 @@ export interface Recipe {
   swaps?: string[];
   /** Where a dish is simplified from a traditional one, for the world section. */
   note?: string;
+  /** Added by the person, not written or reviewed by Rooted: no evidence rating or allergen check applies. */
+  custom?: boolean;
+  sourceUrl?: string;
 }
 
 const PLATE: Source = { text: "Harvard T.H. Chan School of Public Health: Healthy Eating Plate", url: "https://nutritionsource.hsph.harvard.edu/healthy-eating-plate/" };

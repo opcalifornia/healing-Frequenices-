@@ -3,7 +3,7 @@ import { Icon } from "../components/Icon";
 import { Evidence, SourceLink, useToast } from "./ui";
 import { loadFoods } from "./foodDb";
 import {
-  AGE_BANDS, BLOOD_CLAIMS, matchFood, BLOOD_FINDING, BLOOD_REAL, CUSACK, DV_NOTE, MEAL_GOALS, WANG, ageCheck, checkIngredient, goalResults, splitIngredients,
+  AGE_BANDS, BLOOD_CLAIMS, matchFood, BLOOD_FINDING, BLOOD_REAL, CUSACK, DV_NOTE, MEAL_GOALS, WANG, ageCheck, checkIngredient, goalResults, mealTotals, parseAmount, splitIngredients, type MealTotals,
   type AgeBand, type BloodType, type IngredientCheck, type MealGoal,
 } from "./mealCheck";
 import { useMealCheck, useMealProfile, useSavedMeals } from "../store/mealCheck";
@@ -29,6 +29,7 @@ export function MealCheck() {
   const [busy, setBusy] = useState(false);
   const [items, setItems] = useState<IngredientCheck[] | null>(null);
   const [noDb, setNoDb] = useState(false);
+  const [totals, setTotals] = useState<MealTotals | null>(null);
 
   const toggleGoal = (g: MealGoal) => setProfile({ goals: profile.goals.includes(g) ? profile.goals.filter((x) => x !== g) : [...profile.goals, g] });
   const run = async (src = text) => {
@@ -37,7 +38,11 @@ export function MealCheck() {
     setBusy(true);
     const db = await loadFoods();
     setNoDb(!db);
-    setItems(list.map((t) => checkIngredient(t, db ? matchFood(db.foods, t) : undefined)));
+    const amounts = list.map(parseAmount);
+    const matched = amounts.map((a) => (db ? matchFood(db.foods, a.food) : undefined));
+    const checked = list.map((t, i) => checkIngredient(t, matched[i], amounts[i].grams, amounts[i].approx));
+    setItems(checked);
+    setTotals(mealTotals(checked, matched));
     setBusy(false);
     setTimeout(() => document.getElementById("mc-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
@@ -67,7 +72,7 @@ export function MealCheck() {
         <h3>2. A meal you enjoy</h3>
         <label className="mc__label" htmlFor="mc-name">Name of the meal</label>
         <input id="mc-name" className="mc__input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Chicken burrito bowl" autoComplete="off" />
-        <label className="mc__label" htmlFor="mc-ing">Every ingredient you know is in it, one per line or separated by commas</label>
+        <label className="mc__label" htmlFor="mc-ing">Every ingredient you know is in it, one per line. Add amounts if you know them, like "150 g chicken breast" or "2 eggs"</label>
         <textarea id="mc-ing" className="mc__input" rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={"chicken breast\nbrown rice\nblack beans\navocado\nsalsa\ncheddar cheese"} />
         <div className="mc__actions">
           <button className="btn btn--primary" disabled={busy || splitIngredients(text).length === 0} onClick={() => void run()}>{busy ? "Checking…" : "Check this meal"}</button>
@@ -102,12 +107,37 @@ export function MealCheck() {
                   {i.match ? <small>Matched to: {i.match}</small> : <small>Not found in the food database, so no nutrient details.</small>}
                   {i.brings.length > 0 ? (
                     <div className="mc__brings">{i.brings.map((b) => <span key={b.key}>{b.label} <b>{b.pct > 300 ? "300+" : b.pct}%</b></span>)}</div>
-                  ) : i.match ? <small>Not a rich source of any single vitamin or mineral per 100 g. It can still add flavour, fluid or variety.</small> : null}
+                  ) : i.match && !i.forAmount?.length ? <small>Not a rich source of any single vitamin or mineral per 100 g. It can still add flavour, fluid or variety.</small> : null}
+                  {i.grams && i.forAmount && i.forAmount.length > 0 && (
+                    <>
+                      <span className="mc__amount">In your {i.approx ? "about " : ""}{i.grams} g:</span>
+                      <div className="mc__brings">{i.forAmount.map((b) => <span key={b.key}>{b.label} <b>{b.pct > 300 ? "300+" : b.pct}%</b></span>)}</div>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>
             <p className="mc__fine">{DV_NOTE} Source: USDA FoodData Central.</p>
           </section>
+
+          {totals && totals.counted > 0 && (
+            <section className="r-card mc__card" aria-label="The whole meal">
+              <h3>The whole meal, for the amounts you gave</h3>
+              <div className="mc__totals">
+                <div><strong>{totals.protein} g</strong><span>protein</span></div>
+                <div><strong>{totals.fiber} g</strong><span>fibre</span></div>
+              </div>
+              {totals.rich.length > 0 && (
+                <>
+                  <span className="mc__label">A fifth or more of a day's worth of:</span>
+                  <div className="mc__brings">{totals.rich.map((b) => <span key={b.key}>{b.label} <b>{b.pct > 300 ? "300+" : b.pct}%</b></span>)}</div>
+                </>
+              )}
+              <p className="mc__fine">
+                Counts {totals.counted} of {totals.of} ingredients{totals.counted < totals.of ? ": the others have no weight, so the real totals are higher. Give amounts in grams or ounces to include them (cups vary too much by food)" : ""}. Counted foods like eggs use a typical size. Database values are mostly for raw foods, and cooking changes some of them.
+              </p>
+            </section>
+          )}
 
           {profile.goals.length === 0 ? (
             <p className="r-card mc__card mc__hint">Pick a goal above to see how this meal relates to it.</p>

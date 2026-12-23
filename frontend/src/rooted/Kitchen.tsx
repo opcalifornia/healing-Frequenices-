@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { Icon } from "../components/Icon";
 import { Sheet, useToast } from "./ui";
 import { RecipeDetail, RecipePlate } from "./Recipes";
-import { kitchenItems, whatICanCook, type RecipeStatus } from "./kitchen";
-import { AISLE_ORDER, useKitchen, useNourish, useShoppingList } from "../store/nourish";
+import { kitchenItems, useItUp, whatICanCook, type RecipeStatus } from "./kitchen";
+import "./RecipeImport.css";
+import { AISLE_ORDER, useKitchen, useNourish, useShoppingList, useUseSoon } from "../store/nourish";
 import { dishListItems } from "./recipes";
 import type { Recipe } from "./recipes";
 
@@ -15,6 +16,8 @@ export function Kitchen() {
   const have = useKitchen();
   const list = useShoppingList();
   const toggle = useNourish((s) => s.toggleKitchen);
+  const soon = useUseSoon();
+  const toggleSoon = useNourish((s) => s.toggleUseSoon);
   const setKitchen = useNourish((s) => s.setKitchen);
   const addItems = useNourish((s) => s.addItems);
   const toast = useToast();
@@ -35,6 +38,9 @@ export function Kitchen() {
   const close = ranked.filter((s) => s.missing.length > 0 && s.missing.length <= 2);
   const rest = ranked.filter((s) => s.missing.length > 2);
   const onList = new Set(list.map((i) => i.id));
+  const soonHere = soon.filter((id) => owned.has(id));
+  const finishers = useMemo(() => useItUp(have, soonHere).slice(0, 6), [have, soonHere.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const names = useMemo(() => new Map(items.map((i) => [i.id, i.name])), [items]);
 
   const addMissing = (s: RecipeStatus) => {
     const add = dishListItems(s.recipe, onList, have);
@@ -87,6 +93,32 @@ export function Kitchen() {
           {close.length > 0 && <><h4>One or two items away ({close.length})</h4><ul>{close.map(row)}</ul></>}
           {(ready.length === 0 && close.length === 0 || all) && rest.length > 0 && <ul>{rest.slice(0, all ? rest.length : 3).map(row)}</ul>}
           {rest.length > 0 && ready.length + close.length > 0 && <button className="scan__link" onClick={() => setAll((a) => !a)}>{all ? "Hide the rest" : `Show the other ${rest.length}`}</button>}
+        </div>
+      )}
+
+      {have.length > 0 && (
+        <div className="kt__soon r-card">
+          <h3>Use it up</h3>
+          <p className="mpl__hint">Tap anything that needs eating soon, and the recipes that use it come first.</p>
+          <div className="recipes__chips fl__chips" role="group" aria-label="Foods to use soon">
+            {items.filter((i) => owned.has(i.id)).map((i) => <button key={i.id} className={`chip ${soon.includes(i.id) ? "is-on" : ""}`} aria-pressed={soon.includes(i.id)} onClick={() => toggleSoon(i.id)}>{i.name}</button>)}
+          </div>
+          {soonHere.length > 0 && (finishers.length > 0 ? (
+            <ul>
+              {finishers.map((s) => (
+                <li key={s.recipe.id} className="kt__row">
+                  <button className="kt__recipe" onClick={() => setView(s.recipe)} aria-label={`${s.recipe.title}: open recipe`}>
+                    <RecipePlate r={s.recipe} size={40} />
+                    <span>
+                      <strong>{s.recipe.title}</strong>
+                      <small>Uses your {s.uses.map((id) => (names.get(id) ?? id).toLowerCase()).join(" and ")} · {s.missing.length === 0 ? "you have everything" : `${s.missing.length} more to buy`}</small>
+                    </span>
+                  </button>
+                  {s.missing.length > 0 && <button className="scan__link" onClick={() => addMissing(s)}>Add to list</button>}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mpl__hint">No recipe uses those yet.</p>)}
         </div>
       )}
 

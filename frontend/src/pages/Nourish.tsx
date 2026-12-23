@@ -8,7 +8,7 @@ import { FASTING, FINDINGS, MYTHS, PLATE_SOURCE, WATER_FACTS, WATER_SOURCES, typ
 import { PlateBuilder, WaterTracker } from "../rooted/NourishTools";
 import { Pantry } from "../rooted/Pantry";
 import { Recipes, RecipeDetail } from "../rooted/Recipes";
-import { ALL_RECIPES } from "../rooted/allRecipes";
+import { recipeById } from "../rooted/mealPlan";
 import { NourishGuide, useFirstVisitGuide } from "../rooted/NourishGuide";
 import { MealPlanner } from "../rooted/MealPlanner";
 import { MealCheck } from "../rooted/MealCheck";
@@ -89,7 +89,7 @@ export default function Nourish() {
   const location = useLocation();
   const [finding, setFinding] = useState<Finding | null>(null);
   const [params, setParams] = useSearchParams();
-  const linked = ALL_RECIPES.find((r) => r.id === params.get("recipe")) ?? null;
+  const linked = recipeById(params.get("recipe") ?? undefined) ?? null;
   const [guide, setGuide] = useFirstVisitGuide();
   const goTab = (id: string) => {
     if (GROUP_OF[id]) setGroup(GROUP_OF[id]);
