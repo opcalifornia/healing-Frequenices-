@@ -27,6 +27,11 @@ import "../rooted/rooted.css";
 import "./BrainGuide.css";
 import "./Nourish.css";
 import "./Stall.css";
+import "./NourishAura.css";
+import { NOURISH_SKIN } from "../rooted/flags";
+import { Aurora } from "../rooted/motion";
+
+const STALL = NOURISH_SKIN === "stall";
 
 type GroupId = "plan" | "cook" | "world" | "shop" | "learn";
 const GROUPS: Array<{ id: GroupId; label: string; tabs: Array<{ id: string; label: string }> }> = [
@@ -97,7 +102,7 @@ export default function Nourish() {
 
   // The Market Stall look applies to this section and its pop-ups, then is removed when you leave.
   useEffect(() => {
-    document.documentElement.dataset.skin = "stall";
+    document.documentElement.dataset.skin = STALL ? "stall" : "nourish-aura";
     return () => { delete document.documentElement.dataset.skin; };
   }, []);
 
@@ -110,21 +115,37 @@ export default function Nourish() {
   }, [location.hash]);
 
   return (
-    <ZoomPage className="rooted nourish stall">
+    <ZoomPage className={`rooted nourish ${STALL ? "stall" : "nourish--aura"}`}>
       <NourishGuide open={guide} onClose={() => setGuide(false)} onGo={goTab} />
       <Sheet open={!!linked} onClose={() => setParams({}, { replace: true })} label={linked?.title ?? "Recipe"}>{linked && <RecipeDetail r={linked} />}</Sheet>
+      {STALL ? (
       <header className="stall__mast">
-        <div className="stall__mast-text">
-          <span className="stall__date">{new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }).toUpperCase()}</span>
-          <h1>What's <em>cooking?</em></h1>
-          <p>Food and water, by the evidence. Every claim is rated and every source is linked.</p>
-        </div>
-        <div className="stall__ctas">
-          <Link className="stall__pill stall__pill--ink" to="/scan?camera=1"><Icon name="barcode" size={20} /> Scan a product</Link>
-          <button className="stall__pill stall__pill--ghost" onClick={() => setGuide(true)}><Icon name="info" size={18} /> Guide</button>
-          <button className="stall__pill" onClick={() => { setGroup("plan"); setTimeout(() => document.getElementById("planner")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100); }}>Plan my week</button>
-        </div>
-      </header>
+          <div className="stall__mast-text">
+            <span className="stall__date">{new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }).toUpperCase()}</span>
+            <h1>What's <em>cooking?</em></h1>
+            <p>Food and water, by the evidence. Every claim is rated and every source is linked.</p>
+          </div>
+          <div className="stall__ctas">
+            <Link className="stall__pill stall__pill--ink" to="/scan?camera=1"><Icon name="barcode" size={20} /> Scan a product</Link>
+            <button className="stall__pill stall__pill--ghost" onClick={() => setGuide(true)}><Icon name="info" size={18} /> Guide</button>
+            <button className="stall__pill" onClick={() => { setGroup("plan"); setTimeout(() => document.getElementById("planner")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100); }}>Plan my week</button>
+          </div>
+        </header>
+      ) : (
+        <header className="sec-hero nourish__hero">
+          <Aurora />
+          <div className="sec-hero__text">
+            <span className="rooted__eyebrow">Rooted · Nourish</span>
+            <h1>Food and water,<br />by the evidence.</h1>
+            <p>What the strongest studies say about eating well, tools to put it on your plate, and a shopping list that shows what each food is for. Every claim is rated, and every source is linked.</p>
+            <div className="nourish__cta">
+              <Link className="btn btn--primary btn--big" to="/scan?camera=1"><Icon name="barcode" size={22} /> Scan a product</Link>
+              <button className="btn btn--secondary" onClick={() => { setGroup("plan"); setTimeout(() => document.getElementById("planner")?.scrollIntoView({ behavior: "smooth", block: "start" }), 100); }}>Plan my week</button>
+              <button className="btn btn--secondary" onClick={() => setGuide(true)}><Icon name="info" size={18} /> Guide</button>
+            </div>
+          </div>
+        </header>
+      )}
 
       <div className="nourish__groups" role="tablist" aria-label="Nourish sections">
         {GROUPS.map((g) => (
