@@ -31,6 +31,18 @@ export interface Lesson {
   sources: Source[];
   /** Ids of Experts in experts.ts who work on this topic. */
   people?: string[];
+  /** Two or three quick questions to check understanding. Every answer must be stated in the lesson's own blocks. */
+  quiz?: QuizQuestion[];
+}
+
+export interface QuizQuestion {
+  q: string;
+  /** Two to four choices. */
+  options: string[];
+  /** Index of the right choice. */
+  answer: number;
+  /** One sentence shown after answering: why that's right. */
+  why: string;
 }
 
 export interface Expert {

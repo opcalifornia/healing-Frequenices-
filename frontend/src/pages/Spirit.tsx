@@ -6,6 +6,7 @@ import { CHAKRAS, SPIRIT_FINDINGS, TRADITIONS, type Tradition } from "../rooted/
 import { BOWLS, chimes, gong, setBathVolume, startSoundBath, strikeBowl } from "../rooted/soundbath";
 import { soundsLikeCrisis } from "../rooted/supportContent";
 import { CrisisNudge } from "../rooted/Crisis";
+import { GuidedJournal } from "../rooted/JournalAndRituals";
 import { StressDiagram } from "../rooted/StressDiagram";
 import { usePractice, usePracticeLog } from "../store/practice";
 import { useJournal, useJournalEntries } from "../store/journal";
@@ -29,6 +30,7 @@ const TABS = [
   { id: "programs", label: "Programs" },
   { id: "sound", label: "Sound bath" },
   { id: "sit", label: "Meditate" },
+  { id: "journal", label: "Journal" },
   { id: "gratitude", label: "Gratitude" },
   { id: "traditions", label: "Traditions" },
 ];
@@ -315,6 +317,15 @@ export default function Spirit() {
           <p className="rooted__lead">Switch between stressed and relaxed to see the two systems at work.</p>
         </Reveal>
         <Reveal><StressDiagram /></Reveal>
+      </section>
+
+      <section id="journal" className="sec-block">
+        <Reveal className="sec-block__head">
+          <span className="rooted__eyebrow">Journal</span>
+          <h2>A few lines a day, and a way to look back</h2>
+          <p className="rooted__lead">A new prompt each day to get you started. Everything you write stays here for you to search and reread.</p>
+        </Reveal>
+        <GuidedJournal />
       </section>
 
       <section id="gratitude" className="sec-block">

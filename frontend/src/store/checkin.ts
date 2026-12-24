@@ -25,6 +25,9 @@ export interface HealthMeta {
   to: string;
 }
 
+export interface SleepPrefs { need: number; wake: string; bed: string }
+export const DEFAULT_SLEEP: SleepPrefs = { need: 8, wake: "07:00", bed: "23:00" };
+
 interface State {
   days: Record<string, Record<string, DayCheck>>;
   health: Record<string, Record<string, HealthDay>>;
@@ -32,6 +35,9 @@ interface State {
   shown: Record<string, Record<string, string[]>>;
   swaps: Record<string, Record<string, number>>;
   swappedToday: Record<string, { day: string; ids: string[] }>;
+  /** Sleep need and usual wake and bed times, per profile. */
+  sleepPrefs?: Record<string, SleepPrefs>;
+  setSleepPrefs(patch: Partial<SleepPrefs>): void;
   setCheck(patch: DayCheck, day?: string): void;
   mergeHealth(days: Record<string, HealthDay>, source: HealthMeta["source"]): void;
   clearHealth(): void;
@@ -55,6 +61,10 @@ export const useCheckin = create<State>()(
       shown: {},
       swaps: {},
       swappedToday: {},
+      setSleepPrefs(patch) {
+        const p = pid();
+        set({ sleepPrefs: { ...(get().sleepPrefs ?? {}), [p]: { ...DEFAULT_SLEEP, ...(get().sleepPrefs?.[p] ?? {}), ...patch } } });
+      },
       setCheck(patch, day = todayKey()) {
         const p = pid();
         const mine = get().days[p] ?? {};
@@ -134,4 +144,8 @@ export function useSwappedToday(): string[] {
   const p = useUser((s) => s.activeProfileId) ?? "guest";
   const cur = useCheckin((s) => s.swappedToday[p]);
   return cur?.day === todayKey() ? cur.ids : NO_IDS;
+}
+export function useSleepPrefs(): SleepPrefs {
+  const p = useUser((s) => s.activeProfileId) ?? "guest";
+  return useCheckin((s) => s.sleepPrefs?.[p]) ?? DEFAULT_SLEEP;
 }

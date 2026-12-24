@@ -13,6 +13,8 @@ export interface JournalEntry {
 interface JournalState {
   entries: Record<string, JournalEntry[]>;
   add(prompt: string, lines: string[]): void;
+  /** Delete one entry by its position in the stored list. */
+  remove(index: number): void;
 }
 
 export const useJournal = create<JournalState>()(
@@ -24,6 +26,10 @@ export const useJournal = create<JournalState>()(
         const kept = lines.map((l) => l.trim()).filter(Boolean);
         if (!kept.length) return;
         set({ entries: { ...get().entries, [pid]: [...(get().entries[pid] ?? []), { day: todayKey(), prompt, lines: kept }].slice(-500) } });
+      },
+      remove(index) {
+        const pid = useUser.getState().activeProfileId ?? "guest";
+        set({ entries: { ...get().entries, [pid]: (get().entries[pid] ?? []).filter((_, i) => i !== index) } });
       },
     }),
     { name: "rooted-journal", version: 1 },

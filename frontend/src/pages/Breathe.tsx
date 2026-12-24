@@ -29,6 +29,8 @@ import "../rooted/rooted.css";
 import "./BrainGuide.css";
 import "./Nourish.css";
 import "./Breathe.css";
+import "../rooted/MoreTools.css";
+import { MOMENTS } from "../rooted/moments";
 import "./Combos.css";
 import "./Programs.css";
 
@@ -192,6 +194,30 @@ export default function Breathe() {
           <p className="rooted__lead">Set your own counts for breathing in, holding and breathing out.</p>
         </Reveal>
         <CustomList onStart={start} onBuild={() => setBuilding(true)} />
+      </section>
+
+      <section id="moments" className="sec-block">
+        <Reveal className="sec-block__head">
+          <span className="rooted__eyebrow">For this moment</span>
+          <h2>What's happening right now?</h2>
+          <p className="rooted__lead">Pick the moment you're in and a short session starts straight away.</p>
+        </Reveal>
+        <ul className="mo">
+          {MOMENTS.map((m) => {
+            const t = TECHNIQUES.find((x) => x.id === m.technique);
+            if (!t || notForYou(t) || (kid && (t.id === "power" || t.id === "box" || t.id === "478"))) return null;
+            return (
+              <li key={m.id}>
+                <button className="mo__card" onClick={() => start(t, m.minutes)}>
+                  <strong>{m.label}</strong>
+                  <span>{m.when}</span>
+                  <span>{m.why}</span>
+                  <small>{t.name} · {m.minutes} min</small>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section id="tools" className="sec-block">

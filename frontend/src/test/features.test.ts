@@ -32,7 +32,7 @@ const exactRoute = (path: string) => routes.find((r) => r === path) ?? routes.fi
 describe("feature catalog", () => {
   it("has a healthy number of tools", () => {
     expect(FEATURES.length).toBeGreaterThanOrEqual(45);
-    expect(FEATURES.length).toBeLessThanOrEqual(90);
+    expect(FEATURES.length).toBeLessThanOrEqual(110);
   });
 
   it("has unique ids", () => {
@@ -63,7 +63,7 @@ describe("feature catalog", () => {
     const pageFor: Record<string, string> = {
       "/breathe": "Breathe", "/nourish": "Nourish", "/move": "Move", "/places": "Places", "/earth": "Earth",
       "/calendar": "Calendar", "/light": "Light", "/garden": "Garden", "/spirit": "Spirit", "/support": "Support",
-      "/program/relax-7": "Program", "/learn/mind": "MindGuide", "/quick": "Quick", "/insights": "Insights", "/health": "HealthData",
+      "/program/relax-7": "Program", "/learn/mind": "MindGuide", "/quick": "Quick", "/combos": "Combos", "/insights": "Insights", "/health": "HealthData",
     };
     for (const f of FEATURES) {
       const [path, hash] = f.to.split("#");

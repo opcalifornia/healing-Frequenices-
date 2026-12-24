@@ -5,6 +5,9 @@ import { Aurora, Reveal, TiltCard, ZoomPage } from "../rooted/motion";
 import { Evidence, Sheet } from "../rooted/ui";
 import { COMBOS, STEP_LABEL, comboMinutes, resolveSteps, type Combo } from "../rooted/comboContent";
 import { ComboPlayer, STEP_ICON, stepName } from "../rooted/ComboPlayer";
+import { RitualBuilder } from "../rooted/JournalAndRituals";
+import { toCombo, type MyRitual } from "../rooted/myRitual";
+import { useMyRitualStore, useMyRituals } from "../store/myRituals";
 import { slotFor } from "../rooted/plan";
 import { unlockChime } from "../rooted/chime";
 import { flags, useAbout } from "../store/wellness";
@@ -28,6 +31,9 @@ export default function Combos() {
   const journal = useJournalEntries();
   const [open, setOpen] = useState<Combo | null>(null);
   const [run, setRun] = useState<Combo | null>(null);
+  const mine = useMyRituals();
+  const removeMine = useMyRitualStore((x) => x.remove);
+  const [builder, setBuilder] = useState<MyRitual | "new" | null>(null);
   const slot = slotFor(new Date().getHours());
 
   const ranked = useMemo(() => {
@@ -110,6 +116,33 @@ export default function Combos() {
             );
           })}
         </div>
+      </section>
+
+      <section id="mine" className="sec-block">
+        <Reveal className="sec-block__head">
+          <span className="rooted__eyebrow">Your own rituals</span>
+          <h2>Build one that's yours</h2>
+          <p className="rooted__lead">Pick the steps you want, in the order you want. It plays the same way as the ones above.</p>
+        </Reveal>
+        <div className="mine">
+          {mine.map((r) => {
+            const c = toCombo(r);
+            const steps = resolveSteps(c, f);
+            return (
+              <div key={r.id} className="r-card mine__card">
+                <h3>{c.name}</h3>
+                <p>{comboMinutes(steps)} min · {steps.length} steps{r.when !== "any" ? ` · ${r.when === "midday" ? "afternoon" : r.when}` : ""}</p>
+                <div className="mine__actions">
+                  <button className="btn btn--primary btn--small" onClick={() => start(c)}><Icon name="play" size={18} /> Start</button>
+                  <button className="lr__close" onClick={() => setBuilder(r)}>Edit</button>
+                  <button className="lr__close" onClick={() => { if (window.confirm(`Delete "${c.name}"?`)) removeMine(r.id); }}>Delete</button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <button className="btn btn--secondary" style={{ marginTop: 14 }} onClick={() => setBuilder("new")}><Icon name="plus" size={18} /> Build a ritual</button>
+        {builder && <RitualBuilder key={builder === "new" ? "new" : builder.id} open onClose={() => setBuilder(null)} editing={builder === "new" ? null : builder} />}
       </section>
 
       {journal.length > 0 && (

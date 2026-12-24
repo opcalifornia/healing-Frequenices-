@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TextSizeSetting } from "../rooted/MoreTools";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Aurora, Reveal, ZoomPage } from "../rooted/motion";
@@ -66,6 +67,13 @@ export default function YourData() {
         </div>
       </header>
 
+      <section className="sec-block" id="text-size">
+        <Reveal className="r-card data-card">
+          <h2>Text size</h2>
+          <p>Make the words bigger across the whole app. It applies straight away and is remembered on this device.</p>
+          <TextSizeSetting />
+        </Reveal>
+      </section>
       <section className="sec-block">
         <div className="data-grid">
           <Reveal className="r-card data-card">

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { SectionLessons, learnData } from "../rooted/SectionLessons";
+import { LIGHT_LESSONS, LIGHT_LESSON_MYTHS, LIGHT_LESSON_GLOSSARY } from "../rooted/lessons/light";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -19,6 +21,7 @@ import "./BrainGuide.css";
 import "./SleepGuide.css";
 import "./Breathe.css";
 import "./Light.css";
+import { SleepTools } from "../rooted/MoreTools";
 
 const TABS = [
   { id: "sun", label: "Follow the sun" },
@@ -200,6 +203,8 @@ function FindingCard({ f, onOpen }: { f: LightFinding; onOpen(): void }) {
   );
 }
 
+const LIGHT_LEARN = learnData(LIGHT_LESSONS, LIGHT_LESSON_MYTHS, LIGHT_LESSON_GLOSSARY);
+
 export default function Light() {
   const [screen, setScreen] = useState<ScreenMode | null>(null);
   const [finding, setFinding] = useState<LightFinding | null>(null);
@@ -262,6 +267,17 @@ export default function Light() {
           </Reveal>
         </div>
       </section>
+
+      <section id="sleep" className="sec-block">
+        <Reveal className="sec-block__head">
+          <span className="rooted__eyebrow">Your sleep and your day</span>
+          <h2>How much you need, and when you're sharpest</h2>
+          <p className="rooted__lead">Your sleep against what you're aiming for, the usual shape of alertness across your day, and a light plan for when you cross time zones.</p>
+        </Reveal>
+        <Reveal><SleepTools /></Reveal>
+      </section>
+
+      <SectionLessons id="lessons" title="How light, your body clock and sleep work" lead="Short lessons on the body clock, sleep pressure, a night of sleep, caffeine, chronotypes and jet lag, each with its sources and a quick check at the end." blurb="The body clock, sleep and light timing." data={LIGHT_LEARN} />
 
       <section id="tools" className="sec-block">
         <Reveal className="sec-block__head">
