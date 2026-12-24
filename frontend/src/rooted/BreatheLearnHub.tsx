@@ -4,6 +4,7 @@ import { Evidence, Sheet, SourceLink } from "./ui";
 import type { Block, Expert, GlossaryTerm, Lesson, Level, Myth } from "./breatheLessons/types";
 import { useLessons, useReadLessons } from "../store/lessons";
 import "./BreatheLearnHub.css";
+import { Quiz } from "./MoreTools";
 
 export interface LearnData {
   lessons: Lesson[];
@@ -50,6 +51,7 @@ function Reader({ lesson, all, experts, onOpen, onTry }: { lesson: Lesson; all: 
             <ul>{people.map((p) => <li key={p.id}><b>{p.name}</b> <span>{p.role}, {p.institution}</span></li>)}</ul>
           </section>
         )}
+        {lesson.quiz && lesson.quiz.length > 0 && <Quiz key={lesson.id} questions={lesson.quiz} />}
         <section className="bl-src">
           <h3 className="bl-h">Sources</h3>
           <ul>{lesson.sources.map((s) => <li key={s.url}><SourceLink s={s} /></li>)}</ul>

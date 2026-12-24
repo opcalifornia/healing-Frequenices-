@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { SectionLessons, learnData } from "../rooted/SectionLessons";
+import { MOVE_LESSONS, MOVE_LESSON_MYTHS, MOVE_LESSON_GLOSSARY } from "../rooted/lessons/move";
 import { useSearchParams } from "react-router-dom";
 import { safeRoutine } from "../rooted/programs";
 import { AnimatePresence, motion } from "framer-motion";
@@ -8,6 +10,7 @@ import { KIND_LABEL, MOVE_FINDINGS, ROUTINES, SAUNA, type Routine } from "../roo
 import { Figure } from "../rooted/Figure";
 import { MuscleMap, MUSCLE_LABEL, ROUTINE_MUSCLES } from "../rooted/MuscleMap";
 import { MovePlayer } from "../rooted/MovePlayer";
+import { MoveBuilder } from "../rooted/MoreTools";
 import { unlockChime } from "../rooted/chime";
 import { usePracticeLog } from "../store/practice";
 import { todayKey } from "../store/nourish";
@@ -76,6 +79,8 @@ function WeekRing() {
   );
 }
 
+const MOVE_LEARN = learnData(MOVE_LESSONS, MOVE_LESSON_MYTHS, MOVE_LESSON_GLOSSARY);
+
 export default function MovePage() {
   const [open, setOpen] = useState<Routine | null>(null);
   const [walkMins, setWalkMins] = useState(10);
@@ -130,6 +135,15 @@ export default function MovePage() {
         <ProgramRail section="move" />
       </section>
 
+      <section id="build" className="sec-block">
+        <Reveal className="sec-block__head">
+          <span className="rooted__eyebrow">Build a session</span>
+          <h2>Made to fit your time and your body</h2>
+          <p className="rooted__lead">Choose how long you have, which part needs attention, and whether you want to stand, sit or be on the floor. A session is put together from the moves below.</p>
+        </Reveal>
+        <Reveal><MoveBuilder seatedOnly={f.seated} onStart={(r) => setRun({ r })} /></Reveal>
+      </section>
+
       <section id="routines" className="sec-block">
         <Reveal className="sec-block__head">
           <span className="rooted__eyebrow">Routines</span>
@@ -161,6 +175,8 @@ export default function MovePage() {
           </AnimatePresence>
         </motion.div>
       </section>
+
+      <SectionLessons id="lessons" title="How movement changes your body" lead="Short lessons on muscles, walking, sitting, stretching, balance, the brain and how much is enough, each with its sources and a quick check at the end." blurb="Muscles, walking, balance and how much is enough." data={MOVE_LEARN} />
 
       <section id="works" className="sec-block">
         <Reveal className="sec-block__head">

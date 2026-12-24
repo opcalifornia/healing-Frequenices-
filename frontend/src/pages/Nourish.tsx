@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { SectionLessons, learnData } from "../rooted/SectionLessons";
+import { NOURISH_LESSONS, NOURISH_LESSON_MYTHS, NOURISH_LESSON_GLOSSARY } from "../rooted/lessons/nourish";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { motion } from "framer-motion";
@@ -33,13 +35,14 @@ import { Aurora } from "../rooted/motion";
 
 const STALL = NOURISH_SKIN === "stall";
 
+const NOURISH_LEARN = learnData(NOURISH_LESSONS, NOURISH_LESSON_MYTHS, NOURISH_LESSON_GLOSSARY);
 type GroupId = "plan" | "cook" | "world" | "shop" | "learn";
 const GROUPS: Array<{ id: GroupId; label: string; tabs: Array<{ id: string; label: string }> }> = [
   { id: "plan", label: "Plan", tabs: [{ id: "today", label: "Today" }, { id: "water", label: "Water" }, { id: "planner", label: "Meal planner" }, { id: "kitchen", label: "My kitchen" }] },
   { id: "cook", label: "Cook", tabs: [{ id: "recipes", label: "Recipes" }, { id: "mealcheck", label: "Meal check" }] },
   { id: "world", label: "World", tabs: [{ id: "world", label: "World kitchen" }] },
   { id: "shop", label: "Shop", tabs: [{ id: "pantry", label: "Pantry & list" }, { id: "scan", label: "Scanner" }] },
-  { id: "learn", label: "Learn", tabs: [{ id: "science", label: "The science" }, { id: "gut", label: "Inside your gut" }, { id: "sugar", label: "Blood sugar" }, { id: "plate", label: "Your plate" }, { id: "nutrients", label: "Vitamins & minerals" }, { id: "animals", label: "Animal products" }, { id: "fasting", label: "Fasting" }, { id: "myths", label: "Myths" }] },
+  { id: "learn", label: "Learn", tabs: [{ id: "lessons", label: "Lessons" }, { id: "science", label: "The science" }, { id: "gut", label: "Inside your gut" }, { id: "sugar", label: "Blood sugar" }, { id: "plate", label: "Your plate" }, { id: "nutrients", label: "Vitamins & minerals" }, { id: "animals", label: "Animal products" }, { id: "fasting", label: "Fasting" }, { id: "myths", label: "Myths" }] },
 ];
 /** Which group each section lives in, so a link like /nourish#water opens the right tab. */
 const GROUP_OF: Record<string, GroupId> = Object.fromEntries(GROUPS.flatMap((g) => g.tabs.map((t) => [t.id, g.id])));
@@ -273,6 +276,7 @@ export default function Nourish() {
       )}
       {group === "learn" && (
         <>
+      <SectionLessons id="lessons" title="How food works in your body" lead="Short lessons on digestion, protein, fibre, fats, blood sugar and how to read a nutrition study, each with its sources and a quick check at the end." blurb="Digestion, protein, fibre, fats and reading the research." data={NOURISH_LEARN} />
       <section id="science" className="sec-block">
         <Reveal className="sec-block__head">
           <span className="rooted__eyebrow">The science</span>
