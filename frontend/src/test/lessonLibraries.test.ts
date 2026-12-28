@@ -3,6 +3,7 @@ import type { GlossaryTerm, Lesson, Myth } from "../rooted/breatheLessons/types"
 import { NOURISH_LESSONS, NOURISH_LESSON_MYTHS, NOURISH_LESSON_GLOSSARY } from "../rooted/lessons/nourish";
 import { LIGHT_LESSONS, LIGHT_LESSON_MYTHS, LIGHT_LESSON_GLOSSARY } from "../rooted/lessons/light";
 import { MOVE_LESSONS, MOVE_LESSON_MYTHS, MOVE_LESSON_GLOSSARY } from "../rooted/lessons/move";
+import { SPIRIT_LESSONS, SPIRIT_LESSON_MYTHS, SPIRIT_LESSON_GLOSSARY } from "../rooted/lessons/spirit";
 import { BLOCKS, MAX_BLOCKS, orderBlocks, ritualProblems, toCombo } from "../rooted/myRitual";
 import { resolveSteps } from "../rooted/comboContent";
 import { TECHNIQUES } from "../rooted/breathContent";
@@ -13,6 +14,7 @@ import { flags } from "../store/wellness";
 const LIBS: Array<[string, Lesson[], Myth[], GlossaryTerm[], RegExp]> = [
   ["nourish", NOURISH_LESSONS, NOURISH_LESSON_MYTHS, NOURISH_LESSON_GLOSSARY, /superfood|toxic|lose weight|calorie|kcal|burn fat/i],
   ["light", LIGHT_LESSONS, LIGHT_LESSON_MYTHS, LIGHT_LESSON_GLOSSARY, /biohack|\bhack/i],
+  ["spirit", SPIRIT_LESSONS, SPIRIT_LESSON_MYTHS, SPIRIT_LESSON_GLOSSARY, /manifest|vibration|energy healing|chakra/i],
   ["move", MOVE_LESSONS, MOVE_LESSON_MYTHS, MOVE_LESSON_GLOSSARY, /burn fat|lose weight|calorie|kcal|toned|bikini|shred/i],
 ];
 const BANNED = /\bcalm\b|\bcure[sd]?\b|detox|miracle|guaranteed|claude|—|–| - /i;
@@ -108,5 +110,17 @@ describe("guided journal", () => {
   it("finds entries from this day in earlier months and counts what's been written", () => {
     expect(onThisDay(entries, "2026-03-20").map((e) => e.day)).toEqual(["2026-02-20", "2026-01-20"]);
     expect(journalStats(entries)).toEqual({ entries: 4, days: 4, words: 20 });
+  });
+});
+
+describe("lessons are findable", () => {
+  it("puts every lesson from every library in search, with a link that opens it", async () => {
+    const { searchIndex } = await import("../rooted/globalSearch");
+    const hits = searchIndex().filter((h) => h.kind === "Lesson");
+    for (const [name, lessons] of LIBS) for (const l of lessons) {
+      const h = hits.find((x) => x.id === `Lesson:${l.id}`);
+      expect(h, l.id).toBeTruthy();
+      expect(h!.to).toBe(`/${name}?lesson=${l.id}#lessons`);
+    }
   });
 });

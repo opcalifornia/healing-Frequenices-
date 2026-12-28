@@ -36,7 +36,11 @@ export function todayExtras(i: ExtrasInput): Extra[] {
     out.push({ id: "watching", kind: "Watching", title: i.watching.title, sub: `${i.watching.sub} · ${left} min left`, to: "/shows" });
   }
   if (i.lessons && i.lessons.read.length > 0) {
-    const next = i.lessons.all.find((l) => !i.lessons!.read.includes(l.id));
+    // Carry on from the lesson read most recently, so someone working through one library stays in it.
+    const all = i.lessons.all;
+    const last = [...i.lessons.read].reverse().find((r) => all.some((l) => l.id === r));
+    const from = Math.max(0, all.findIndex((l) => l.id === last));
+    const next = [...all.slice(from), ...all.slice(0, from)].find((l) => !i.lessons!.read.includes(l.id));
     if (next) out.push({ id: `lesson-${next.id}`, kind: "Lesson", title: next.title, sub: `Next lesson · ${i.lessons.read.filter((r) => i.lessons!.all.some((l) => l.id === r)).length} of ${i.lessons.all.length} read`, to: next.to });
   }
   return out.slice(0, 4);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { GuideLink, MOVE_GUIDE } from "../rooted/SectionGuide";
 import { SectionLessons, learnData } from "../rooted/SectionLessons";
 import { MOVE_LESSONS, MOVE_LESSON_MYTHS, MOVE_LESSON_GLOSSARY } from "../rooted/lessons/move";
 import { useSearchParams } from "react-router-dom";
@@ -122,6 +123,7 @@ export default function MovePage() {
             <button className="btn btn--primary btn--big" onClick={() => start(walk, 10)}><Icon name="play" size={22} /> Start a 10-minute walk</button>
             <WeekRing />
           </motion.div>
+          <GuideLink guide={MOVE_GUIDE} />
         </div>
       </header>
 

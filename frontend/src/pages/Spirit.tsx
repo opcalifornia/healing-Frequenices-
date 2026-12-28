@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { SectionLessons, learnData } from "../rooted/SectionLessons";
+import { SPIRIT_LESSONS, SPIRIT_LESSON_MYTHS, SPIRIT_LESSON_GLOSSARY } from "../rooted/lessons/spirit";
+import { GuideLink, SPIRIT_GUIDE } from "../rooted/SectionGuide";
 import { AnimatePresence, motion } from "framer-motion";
 import { Aurora, Reveal, TiltCard, ZoomPage } from "../rooted/motion";
 import { Evidence, SecTabs, Sheet, SourceLink } from "../rooted/ui";
@@ -26,12 +30,14 @@ import { SectionArt } from "../rooted/SectionArt";
 import { sectionById } from "../rooted/sections";
 import "./Spirit.css";
 
+const SPIRIT_LEARN = learnData(SPIRIT_LESSONS, SPIRIT_LESSON_MYTHS, SPIRIT_LESSON_GLOSSARY);
 const TABS = [
   { id: "programs", label: "Programs" },
   { id: "sound", label: "Sound bath" },
   { id: "sit", label: "Meditate" },
   { id: "journal", label: "Journal" },
   { id: "gratitude", label: "Gratitude" },
+  { id: "lessons", label: "Lessons" },
   { id: "traditions", label: "Traditions" },
 ];
 
@@ -283,6 +289,7 @@ export default function Spirit() {
             <button className="btn btn--primary btn--big" onClick={() => { strikeBowl(BOWLS[2].hz); document.getElementById("sound")?.scrollIntoView({ behavior: "smooth" }); }}><Icon name="play" size={22} /> Ring a bowl</button>
             {mins >= 1 && <span className="breathe__stat">{Math.round(mins)} min of stillness today</span>}
           </motion.div>
+          <GuideLink guide={SPIRIT_GUIDE} />
         </div>
       </header>
 
@@ -356,6 +363,16 @@ export default function Spirit() {
             </Reveal>
           ))}
         </div>
+      </section>
+
+      <SectionLessons id="lessons" title="What the research says about stillness and meaning" lead="Short lessons on meditation, gratitude, writing, awe, kindness, habits and how to read a mind-body study, each with its sources and a quick check at the end." blurb="Meditation, gratitude, writing and reading the research." data={SPIRIT_LEARN} />
+
+      <section className="sec-block">
+        <Link to="/learn/mind" className="r-card mindlink">
+          <span className="rooted__eyebrow">Go deeper</span>
+          <strong>How your mind works</strong>
+          <span>Reward, threat, context and self-talk, explained in plain words with the research behind them.</span>
+        </Link>
       </section>
 
       <section id="traditions" className="sec-block">

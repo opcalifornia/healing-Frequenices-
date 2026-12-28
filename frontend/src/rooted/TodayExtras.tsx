@@ -11,10 +11,15 @@ import { continueWatching } from "./videoLogic";
 import { useReadLessons } from "../store/lessons";
 import { LEARN_DATA } from "./breatheLessons";
 import { MIND_DATA } from "./mindLessons";
+import { NOURISH_LESSONS } from "./lessons/nourish";
+import { LIGHT_LESSONS } from "./lessons/light";
+import { MOVE_LESSONS } from "./lessons/move";
+import { SPIRIT_LESSONS } from "./lessons/spirit";
 
 const LESSONS = [
   ...LEARN_DATA.lessons.map((l) => ({ id: l.id, title: l.title, to: `/breathe?lesson=${l.id}#learnmore` })),
   ...MIND_DATA.lessons.map((l) => ({ id: l.id, title: l.title, to: `/learn/mind?lesson=${l.id}#lessons` })),
+  ...([[NOURISH_LESSONS, "/nourish"], [LIGHT_LESSONS, "/light"], [MOVE_LESSONS, "/move"], [SPIRIT_LESSONS, "/spirit"]] as const).flatMap(([ls, base]) => ls.map((l) => ({ id: l.id, title: l.title, to: `${base}?lesson=${l.id}#lessons` }))),
 ];
 const NAMES = Object.fromEntries(RITUALS.map((r) => [r.id, r.name]));
 
