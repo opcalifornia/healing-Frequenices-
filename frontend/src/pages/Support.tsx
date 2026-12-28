@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Aurora, Reveal, ZoomPage } from "../rooted/motion";
 import { Evidence, SecTabs, SourceLink } from "../rooted/ui";
@@ -123,6 +123,14 @@ export default function Support() {
             <p className="find__tip">It's normal to try a couple of therapists before one clicks. The relationship matters.</p>
           </Reveal>
         </div>
+      </section>
+
+      <section className="sec-block">
+        <Link to="/learn/mind" className="r-card mindlink">
+          <span className="rooted__eyebrow">Understand it</span>
+          <strong>How your mind works</strong>
+          <span>Why stress, habits and hard memories feel the way they do, in plain words with the research behind them.</span>
+        </Link>
       </section>
 
       <section id="care" className="sec-block">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { GuideLink, LIGHT_GUIDE } from "../rooted/SectionGuide";
 import { SectionLessons, learnData } from "../rooted/SectionLessons";
 import { LIGHT_LESSONS, LIGHT_LESSON_MYTHS, LIGHT_LESSON_GLOSSARY } from "../rooted/lessons/light";
 import { createPortal } from "react-dom";
@@ -228,6 +229,7 @@ export default function Light() {
             <button className="btn btn--primary btn--big" onClick={() => setScreen({ kind: "night" })}><Icon name="sparkle" size={22} /> Night light</button>
             <button className="btn btn--secondary btn--big" onClick={() => setScreen({ kind: "sunrise", mins: 15 })}>Sunrise, 15 min</button>
           </motion.div>
+          <GuideLink guide={LIGHT_GUIDE} />
         </div>
       </header>
 

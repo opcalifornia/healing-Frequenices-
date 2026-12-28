@@ -145,3 +145,17 @@ describe("a run of low days", () => {
     expect(r.text.toLowerCase()).not.toMatch(/depress|disorder|diagnos/);
   });
 });
+
+describe("next lesson on Home", () => {
+  it("carries on in the library someone is working through", async () => {
+    const { todayExtras } = await import("../rooted/todayExtras");
+    const all = ["a1", "a2", "b1", "b2", "b3"].map((id) => ({ id, title: id.toUpperCase(), to: `/${id}` }));
+    const next = (read: string[]) => todayExtras({ nowMin: 600, today: "2026-03-20", dinner: null, watching: null, lessons: { read, all } }).find((x) => x.kind === "Lesson")?.title;
+    expect(next([])).toBeUndefined();
+    expect(next(["a1"])).toBe("A2");
+    expect(next(["b1"])).toBe("B2"); // not back to A1
+    expect(next(["a1", "b2"])).toBe("B3");
+    expect(next(["b1", "b2", "b3"])).toBe("A1"); // wraps when a library is finished
+    expect(next(["a1", "a2", "b1", "b2", "b3"])).toBeUndefined();
+  });
+});

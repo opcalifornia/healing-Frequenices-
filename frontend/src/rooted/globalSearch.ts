@@ -10,6 +10,10 @@ import { ALL_RECIPES } from "./allRecipes";
 import { cuisineById, type WorldRecipe } from "./worldRecipes";
 import { LEARN_DATA } from "./breatheLessons";
 import { MIND_DATA } from "./mindLessons";
+import { NOURISH_LESSONS } from "./lessons/nourish";
+import { LIGHT_LESSONS } from "./lessons/light";
+import { MOVE_LESSONS } from "./lessons/move";
+import { SPIRIT_LESSONS } from "./lessons/spirit";
 import { RITUALS } from "./rituals";
 
 /** Everything in the app outside the frequency catalog, searchable from one box. */
@@ -37,6 +41,10 @@ export function searchIndex(): Hit[] {
   for (const t of TECHNIQUES) out.push(hit("Breathing", t.id, t.name, `${t.short}. ${t.when}`, `/breathe?open=${t.id}`, t.why));
   for (const l of LEARN_DATA.lessons) out.push(hit("Lesson", l.id, l.title, l.tagline, `/breathe?lesson=${l.id}#learnmore`, "breathing lungs brain"));
   for (const l of MIND_DATA.lessons) out.push(hit("Lesson", l.id, l.title, l.tagline, `/learn/mind?lesson=${l.id}#lessons`, "mind brain trauma reward dopamine self-talk"));
+  for (const [lessons, base, extra] of [
+    [NOURISH_LESSONS, "/nourish", "food nutrition digestion"], [LIGHT_LESSONS, "/light", "sleep light body clock"],
+    [MOVE_LESSONS, "/move", "movement exercise muscles"], [SPIRIT_LESSONS, "/spirit", "meditation gratitude journal"],
+  ] as const) for (const l of lessons) out.push(hit("Lesson", l.id, l.title, l.tagline, `${base}?lesson=${l.id}#lessons`, extra));
   for (const r of ALL_RECIPES) {
     const cu = (r as Partial<WorldRecipe>).cuisine ? cuisineById((r as WorldRecipe).cuisine) : undefined;
     out.push(hit("Recipe", r.id, r.title, `${cu ? `${cu.name} · ` : ""}${r.minutes} min · ${r.blurb}`, `/nourish?recipe=${r.id}`, `${r.tags.join(" ")} ${r.ingredients.map((i) => i.name).join(" ")} ${cu?.region ?? ""}`));
