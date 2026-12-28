@@ -17,6 +17,7 @@ export const LENGTHS = [3, 5, 10, 15];
 /** How each routine is done. Walking isn't used as a building block: it has its own timer. */
 const POSITION_OF: Record<string, Exclude<Position, "any">> = {
   wake: "standing", taichi: "standing", taichi2: "standing", brocades: "standing", brocades2: "standing", balance: "standing", rise: "seated",
+  strength: "standing", standingyoga: "standing", chairstrength: "seated", core: "floor",
   desk: "seated", chair: "seated", neck: "seated", yoga: "floor", flooryoga: "floor", bedtime: "floor", unwind: "floor", hips: "floor",
 };
 

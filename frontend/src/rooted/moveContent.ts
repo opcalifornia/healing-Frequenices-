@@ -21,7 +21,7 @@ export interface Routine {
   name: string;
   minutes: number;
   when: string;
-  kind: "walk" | "stretch" | "yoga" | "taichi" | "qigong";
+  kind: "walk" | "stretch" | "strength" | "yoga" | "taichi" | "qigong";
   hue: number;
   moves: Move[];
   /** Walk only: lengths to choose from. */
@@ -29,7 +29,7 @@ export interface Routine {
   next?: "relax" | "sleep" | "focus" | "energize" | "meditate";
 }
 
-export const KIND_LABEL: Record<Routine["kind"], string> = { walk: "Walking", stretch: "Stretching", yoga: "Yoga", taichi: "Tai chi", qigong: "Qigong" };
+export const KIND_LABEL: Record<Routine["kind"], string> = { walk: "Walking", stretch: "Stretching", strength: "Strength", yoga: "Yoga", taichi: "Tai chi", qigong: "Qigong" };
 
 export const ROUTINES: Routine[] = [
   {
@@ -230,6 +230,58 @@ export const ROUTINES: Routine[] = [
       { name: "Twist side to side", secs: 40, cue: "Now flow slowly from one side to the other. Keep both feet planted.", a: "seatedTwist", b: "seatedTwistR", period: 8 },
       { name: "Wrist stretch", secs: 30, cue: "Arm out, gently draw your fingers back, then down.", a: "wristStretch", b: "wristStretch2", period: 5 },
       { name: "Settle", secs: 30, cue: "Hands on your thighs. Three slow breaths, each one a little longer on the way out.", a: "seated" },
+    ],
+  },
+  {
+    id: "strength", name: "Gentle strength", minutes: 7, kind: "strength", hue: 18, next: "energize",
+    when: "Two or three times a week, with a day between. Use a sturdy chair and a clear bit of wall.",
+    moves: [
+      { name: "March on the spot", secs: 40, cue: "Lift one knee, then the other, swinging the opposite arm. This is the warm-up.", easier: "Hold a counter and lift your feet only a little.", a: "marchL", b: "marchR", period: 1.6 },
+      { name: "Sit to stand", secs: 60, cue: "Stand up from the chair, then lower yourself slowly until you touch the seat.", easier: "Push off the armrests or your thighs.", a: "seated", b: "stand", period: 6 },
+      { name: "Wall push-up", secs: 60, cue: "Hands on the wall at chest height. Bend your elbows to bring your chest toward the wall, then press away.", easier: "Stand closer to the wall.", a: "wallPush", b: "wallPushIn", period: 5 },
+      { name: "Small squat", secs: 50, cue: "Feet a little wider than your hips. Sit back as if toward a chair, only as far as feels steady, then stand.", easier: "Hold the back of a chair and bend your knees less.", a: "stand", b: "squat", period: 6 },
+      { name: "Heel raises", secs: 45, cue: "Rise onto your toes, pause, lower slowly. Fingertips on the wall.", a: "stand", b: "calfUp", period: 3 },
+      { name: "Hip hinge", secs: 50, cue: "Soft knees. Fold forward from your hips with a long back, then stand tall by squeezing your seat.", easier: "Rest your hands on your thighs and go half as far.", a: "stand", b: "halfLift", period: 6 },
+      { name: "Wall push-up", secs: 45, cue: "A second set. Go slower on the way in.", easier: "Stand closer to the wall.", a: "wallPush", b: "wallPushIn", period: 6 },
+      { name: "Sit to stand", secs: 45, cue: "A second set. Lower for a slow count of three.", easier: "Push off the armrests or your thighs.", a: "seated", b: "stand", period: 7 },
+      { name: "Shake it out", secs: 25, cue: "Stand tall, roll your shoulders and breathe.", a: "stand", b: "shrug", period: 4 },
+    ],
+  },
+  {
+    id: "chairstrength", name: "Chair strength", minutes: 5, kind: "strength", hue: 32, next: "focus",
+    when: "Any time, in a sturdy chair without wheels. Sit toward the front of the seat. Every move stays seated.",
+    moves: [
+      { name: "Seated march", secs: 45, cue: "Sit tall. Lift one knee, lower it, then the other.", a: "seatedMarchL", b: "seatedMarchR", period: 2 },
+      { name: "Leg straighten", secs: 60, cue: "Straighten one knee until the leg is long, hold a moment, and lower slowly.", easier: "Straighten only part of the way.", a: "seated", b: "seatedKickL", period: 5, sides: true },
+      { name: "Overhead press", secs: 50, cue: "Hands by your shoulders. Press both arms up, then lower with control. No weights needed.", easier: "Press one arm at a time, or only to head height.", a: "seatedPress", b: "seatedPressUp", period: 5 },
+      { name: "Seated twist", secs: 40, cue: "Turn from your belly and hold the chair back. This rests your arms.", a: "seated", b: "seatedTwist", period: 7, sides: true },
+      { name: "Seated row", secs: 60, cue: "Reach both arms forward, then pull your elbows back and squeeze your shoulder blades together.", easier: "Make the movement smaller and slower.", a: "wristStretch", b: "chestOpen", period: 4 },
+      { name: "Chest opener", secs: 30, cue: "Hands behind you, squeeze your shoulder blades and lift your chest.", a: "seated", b: "chestOpen", period: 5 },
+    ],
+  },
+  {
+    id: "core", name: "Floor core", minutes: 6, kind: "strength", hue: 350, next: "relax",
+    when: "On a mat or carpet. Move slowly and keep breathing; none of this should strain your back.",
+    moves: [
+      { name: "Cat and cow", secs: 40, cue: "On hands and knees, round your back up, then let it dip. This is the warm-up.", a: "cat", b: "cow", period: 6 },
+      { name: "Bird dog", secs: 70, cue: "Reach one arm forward and the opposite leg back until both are level. Pause, then return.", easier: "Slide only the leg back and keep both hands down.", a: "cat", b: "birdDog", period: 6, sides: true },
+      { name: "Dead bug", secs: 70, cue: "On your back, knees above hips, arms up. Lower one leg and the opposite arm toward the floor, then return.", easier: "Keep your arms still and lower only one foot to tap the floor.", a: "deadBug", b: "deadBugOut", period: 6, sides: true },
+      { name: "Bridge", secs: 60, cue: "Feet flat, knees bent. Press through your heels to lift your hips, pause, lower slowly.", easier: "Lift only a little off the floor.", a: "bridgeDown", b: "bridge", period: 6 },
+      { name: "Sphinx", secs: 50, cue: "On your front, forearms down. Lift your chest gently and look ahead, then rest.", easier: "Stay lower, with your chin only just off the floor.", a: "proneRest", b: "sphinx", period: 8 },
+      { name: "Child's pose", secs: 40, cue: "Sit back toward your heels and let your back round. Breathe slowly.", easier: "Lie on your back and hug your knees instead.", a: "child" },
+    ],
+  },
+  {
+    id: "standingyoga", name: "Standing yoga", minutes: 7, kind: "yoga", hue: 285, next: "meditate",
+    when: "On a floor that isn't slippery, near a wall if you'd like a hand for balance.",
+    moves: [
+      { name: "Mountain reach", secs: 35, cue: "Stand tall. Breathe in as you reach up, out as you lower.", a: "stand", b: "reachTall", period: 6 },
+      { name: "Chair pose", secs: 45, cue: "Bend your knees and sit back, arms reaching up. Rise and repeat with your breath.", easier: "Keep your hands on your hips and bend less.", a: "reach", b: "chairPose", period: 7 },
+      { name: "Warrior two", secs: 80, cue: "Step your feet wide, arms out. Bend your front knee over your ankle and look along your front arm.", easier: "Take a shorter stance and bend less.", a: "wideStand", b: "warrior2", period: 8, sides: true },
+      { name: "Triangle", secs: 70, cue: "Legs wide and straight. Reach to the side and lower your hand to your shin, top arm to the sky.", easier: "Rest your lower hand on your thigh.", a: "wideStand", b: "triangle", period: 9, sides: true },
+      { name: "Tree", secs: 70, cue: "Stand on one leg with the other foot on your calf or ankle, never on the knee. Hands at your chest, then reach up if you feel steady.", easier: "Keep your toes on the floor, heel on your ankle, and a hand on the wall.", a: "tree", b: "treeUp", period: 9, sides: true },
+      { name: "Soft forward fold", secs: 40, cue: "Bend your knees as much as you like and let your head hang heavy.", easier: "Rest your hands on your thighs instead.", a: "halfLift", b: "fold", period: 7 },
+      { name: "Stand quietly", secs: 25, cue: "Feet under your hips. Notice your breath.", a: "stand" },
     ],
   },
 ];

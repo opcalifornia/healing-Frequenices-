@@ -10,6 +10,8 @@ export function getTextSize(): TextSize {
 export function applyTextSize(size: TextSize = getTextSize()): void {
   const pct = TEXT_SIZES.find((t) => t.id === size)?.pct ?? 100;
   document.documentElement.style.fontSize = pct === 100 ? "" : `${pct}%`;
+  // Lets the stylesheet relax fixed heights and no-wrap rules when the words are bigger.
+  if (pct === 100) delete document.documentElement.dataset.text; else document.documentElement.dataset.text = size;
 }
 export function setTextSize(size: TextSize): void {
   try { localStorage.setItem(KEY, size); } catch { /* private mode */ }
