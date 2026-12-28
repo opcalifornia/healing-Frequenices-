@@ -12,6 +12,7 @@ import { usePracticeLog } from "../store/practice";
 import { GOAL_SHORT, pickFor, planNote, sectionRank, skipCounts, slotFor, SLOT_LABEL, type Picked, type PlanContext } from "../rooted/plan";
 import { DailyCheckin } from "../rooted/DailyCheckin";
 import { LowRunCard } from "../rooted/MoreTools";
+import { WhatsNewCard } from "../rooted/WhatsNew";
 import { useCheckin, useHealthDays, useShownDays, useSwappedToday, useSwaps, useTodayCheck } from "../store/checkin";
 import { useTodayMood } from "../store/support";
 import { pushWidget } from "../rooted/healthNative";
@@ -156,6 +157,7 @@ export default function Hub() {
           </div>
         )}
       </header>
+      {!needsSetup && <WhatsNewCard />}
       {!needsSetup && <LowRunCard />}
       {!needsSetup && <div className="hub__mood"><DailyCheckin /></div>}
       <TodayExtras hideRituals={kid} />

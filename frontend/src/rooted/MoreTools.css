@@ -109,3 +109,29 @@
 .mindlink:hover { border-color: var(--r-sand); transform: translateY(-2px); }
 .mindlink strong { font-size: 1.25rem; }
 .mindlink span:last-child { color: var(--r-text-2); line-height: 1.5; }
+
+/* What's new card on Home (wn-). */
+.wn { margin: 0 var(--gutter) 14px; max-width: 760px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; border-color: rgba(232, 213, 176, 0.35); }
+.wn__main { display: grid; gap: 4px; padding: 16px 4px 16px 18px; text-align: left; border: 0; background: transparent; color: var(--r-text); font: inherit; cursor: pointer; min-width: 0; }
+.wn__badge { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--r-sand); color: #14140f; font-size: var(--fs-tiny); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.wn__main strong { font-size: 1.1rem; }
+.wn__main span:last-child { font-size: var(--fs-small); color: var(--r-text-2); line-height: 1.45; }
+.wn__close { width: 44px; height: 44px; margin: 6px; border: 0; border-radius: 50%; background: transparent; color: var(--r-text-3); cursor: pointer; display: grid; place-items: center; }
+.wn__sheet { display: grid; gap: 12px; padding: 8px 4px 24px; }
+.wn__sheet h2 { margin: 0; }
+.wn__sheet ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wn__sheet li button { width: 100%; display: grid; gap: 3px; text-align: left; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--r-line); background: transparent; color: var(--r-text); font: inherit; cursor: pointer; }
+.wn__sheet li button:hover { border-color: var(--r-sand); }
+.wn__sheet small { font-size: var(--fs-tiny); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--r-sage); }
+.wn__sheet li span { font-size: var(--fs-small); color: var(--r-text-2); line-height: 1.45; }
+
+/* Bigger text: buttons may wrap onto two lines instead of pushing the page sideways. */
+html[data-text] .btn { max-width: 100%; height: auto; min-height: 48px; padding-top: 8px; padding-bottom: 8px; white-space: normal; text-align: center; }
+html[data-text] .btn--small { min-height: 38px; }
+html[data-text] .rsched li { grid-template-columns: 14px minmax(0, 1fr) auto; }
+html[data-text] .rsched__toggle { grid-column: 2 / -1; }
+.hnav__links { min-width: 0; }
+.hnav > * { min-width: 0; }
+.bt__grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.bt__grid > *, .bt__grid .field > * { min-width: 0; max-width: 100%; }
+.bt__grid select, .bt__grid input { width: 100%; }

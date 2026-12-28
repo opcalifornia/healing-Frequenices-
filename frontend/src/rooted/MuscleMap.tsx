@@ -74,5 +74,9 @@ export const ROUTINE_MUSCLES: Record<string, { muscles: Muscle[]; goodFor: strin
   balance: { muscles: ["calves", "quads", "glutes", "core", "hips"], goodFor: ["Balance and falls", "Ankle and leg strength", "Confidence on your feet"] },
   brocades2: { muscles: ["shoulders", "arms", "upperBack", "core", "quads", "lowerBack"], goodFor: ["Posture", "Energy", "Gentle strength"] },
   taichi2: { muscles: ["quads", "glutes", "calves", "core", "shoulders"], goodFor: ["Balance and falls", "Relaxed focus", "Leg strength"] },
+  strength: { muscles: ["quads", "glutes", "calves", "chest", "arms", "shoulders", "hamstrings", "core"], goodFor: ["Getting up from a chair", "Leg and arm strength", "Staying independent"] },
+  chairstrength: { muscles: ["quads", "hips", "shoulders", "arms", "core", "glutes"], goodFor: ["Limited mobility", "Leg strength", "Getting up from a chair"] },
+  core: { muscles: ["core", "lowerBack", "glutes", "hamstrings", "shoulders"], goodFor: ["Back comfort", "Posture", "Steadiness"] },
+  standingyoga: { muscles: ["quads", "glutes", "hips", "core", "shoulders", "calves", "hamstrings"], goodFor: ["Balance", "Leg strength", "Flexibility"] },
   chair: { muscles: ["neck", "shoulders", "upperBack", "arms", "lowerBack", "hips"], goodFor: ["Limited mobility", "Sitting all day", "Gentle movement"] },
 };

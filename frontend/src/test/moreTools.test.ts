@@ -21,7 +21,7 @@ describe("build a movement session to fit", () => {
     expect(full.moves.reduce((s, m) => s + m.secs, 0)).toBeGreaterThanOrEqual(9 * 60);
   });
   it("only uses seated moves when asked, or when the person's profile needs it", () => {
-    const seated = new Set(ROUTINES.filter((r) => ["desk", "chair", "neck", "rise"].includes(r.id)).flatMap((r) => r.moves.map((m) => m.name)));
+    const seated = new Set(ROUTINES.filter((r) => ["desk", "chair", "neck", "rise", "chairstrength"].includes(r.id)).flatMap((r) => r.moves.map((m) => m.name)));
     for (const o of [{ minutes: 5, area: "all" as const, position: "seated" as const }, { minutes: 5, area: "neck" as const, position: "floor" as const, seatedOnly: true }]) {
       const r = buildSession(o)!;
       expect(r).not.toBeNull();
@@ -157,5 +157,57 @@ describe("next lesson on Home", () => {
     expect(next(["a1", "b2"])).toBe("B3");
     expect(next(["b1", "b2", "b3"])).toBe("A1"); // wraps when a library is finished
     expect(next(["a1", "a2", "b1", "b2", "b3"])).toBeUndefined();
+  });
+});
+
+describe("new movement figures", () => {
+  it("keeps every pose inside the drawing box with feet on or above the floor", async () => {
+    const { POSES } = await import("../rooted/poses");
+    for (const [name, pose] of Object.entries(POSES)) for (const [joint, [x, y]] of Object.entries(pose)) {
+      expect(x, `${name}.${joint}`).toBeGreaterThanOrEqual(0);
+      expect(x, `${name}.${joint}`).toBeLessThanOrEqual(100);
+      expect(y, `${name}.${joint}`).toBeGreaterThanOrEqual(0);
+      expect(y, `${name}.${joint}`).toBeLessThanOrEqual(93);
+    }
+    expect(Object.keys(POSES).length).toBeGreaterThanOrEqual(74);
+  });
+  it("adds strength routines whose moves add up to the stated length and all offer an easier way where they load the body", () => {
+    const ids = ["strength", "chairstrength", "core", "standingyoga"];
+    for (const id of ids) {
+      const r = ROUTINES.find((x) => x.id === id)!;
+      expect(r, id).toBeTruthy();
+      const secs = r.moves.reduce((a, m) => a + m.secs, 0);
+      expect(Math.abs(secs / 60 - r.minutes), id).toBeLessThanOrEqual(0.75);
+      expect(r.moves.filter((m) => m.easier).length, id).toBeGreaterThanOrEqual(3);
+      expect(JSON.stringify(r)).not.toMatch(/\bcalm\b|burn|toned|calorie/i);
+    }
+    expect(ROUTINES.filter((r) => r.kind === "strength")).toHaveLength(3);
+    // The chair routine never asks anyone to stand.
+    expect(ROUTINES.find((r) => r.id === "chairstrength")!.moves.some((m) => m.b === "stand" || m.a === "stand")).toBe(false);
+  });
+  it("gives seated profiles a seated strength routine", async () => {
+    const { safeRoutine } = await import("../rooted/programs");
+    const { flags } = await import("../store/wellness");
+    const seated = { ...flags([]), seated: true };
+    expect(safeRoutine("strength", seated)).toBe("chairstrength");
+    expect(safeRoutine("core", seated)).toBe("chairstrength");
+    expect(safeRoutine("standingyoga", seated)).toBe("desk");
+    expect(safeRoutine("strength", flags([]))).toBe("strength");
+  });
+});
+
+describe("what's new", () => {
+  it("links every item to a real route and shows until the current list has been seen", async () => {
+    const { WHATS_NEW, WHATS_NEW_VERSION, hasUnseenNews } = await import("../rooted/whatsNew");
+    const { readFileSync } = await import("node:fs");
+    const app = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+    for (const n of WHATS_NEW) {
+      const path = n.to.split(/[?#]/)[0];
+      expect(app.includes(`path="${path}"`), n.to).toBe(true);
+      expect(`${n.title} ${n.body}`).not.toMatch(/\bcalm\b/i);
+    }
+    expect(hasUnseenNews(null)).toBe(true);
+    expect(hasUnseenNews("older")).toBe(true);
+    expect(hasUnseenNews(WHATS_NEW_VERSION)).toBe(false);
   });
 });
